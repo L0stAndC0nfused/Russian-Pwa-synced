@@ -1,9 +1,9 @@
 /* Russian for Jenny — service worker. Bump VERSION on every release. */
-const VERSION = 'ru-v6.0.3';
+const VERSION = 'ru-v6.1.0';
 const SHELL = [
-  './', './index.html', './app.css?v=6.0.3', './app.js?v=6.0.3', './player.js?v=6.0.3', './curriculum.js?v=6.0.3',
+  './', './index.html', './app.css?v=6.1.0', './app.js?v=6.1.0', './player.js?v=6.1.0', './curriculum.js?v=6.1.0',
   './vendor/firebase-app-compat.js', './vendor/firebase-database-compat.js', './vendor/ts-fsrs.umd.js',
-  './manifest.json', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png', './icons/maskable-512.png'
+  './manifest.json', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png', './icons/maskable-512.png', './icons/badge-96.png'
 ];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
@@ -26,4 +26,21 @@ self.addEventListener('fetch', e => {
     if (r.ok) { const copy = r.clone(); caches.open(VERSION).then(c => c.put(req, copy)); }
     return r;
   })));
+});
+
+/* ── Notifications ── */
+self.addEventListener('push', e => {
+  let d = {};
+  try { d = e.data ? e.data.json() : {}; } catch (err) { d = { body: e.data ? e.data.text() : '' }; }
+  e.waitUntil(self.registration.showNotification(d.title || 'Russian for Jenny', {
+    body: d.body || '', icon: 'icons/icon-192.png', badge: 'icons/badge-96.png', tag: d.tag || undefined, renotify: !!d.tag,
+    data: { url: d.url || './' }
+  }));
+});
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(list => {
+    for (const c of list) { if ('focus' in c) return c.focus(); }
+    return self.clients.openWindow('./');
+  }));
 });

@@ -4,7 +4,7 @@
 (function () {
 'use strict';
 const App = window.App = window.App || {};
-const VERSION = '6.0.3';
+const VERSION = '6.1.0';
 const FULL_START = '2026-12-19';          // proper plan starts after mocks
 const WARMUP_START = '2026-12-09';
 const LS_KEY = 'ru6';
@@ -442,6 +442,8 @@ function syncTodayStatus() {
   const full = plan.length > 0 && plan.every(t => taskDone(ds, t));
   const d = S.days[ds] || {};
   if (!!d.full !== full) { write('days/' + ds + '/full', full || null); if (full) { Sound.complete(); toast('🎉 Day complete!'); } }
+  if (full && !d.toldJenny) { write('days/' + ds + '/toldJenny', true); App.notify('jenny', 'dayDone', 'Ari finished his Russian today ✅', `🔥 ${streak()} day streak — tell him well done!`); }
+  const st = streak(); if ((S.meta || {}).streak !== st) write('meta/streak', st);
 }
 function streak() {
   let s = 0; let ds = todayDS();
@@ -472,6 +474,7 @@ function renderAll() {
   if (App.subRenderer && $('subpage').classList.contains('open') && !hasFocus($('subpage'))) App.subRenderer();
   renderNav();
   Sync.pill();
+  updateBadge();
 }
 App.renderAll = renderAll;
 
@@ -733,6 +736,7 @@ App.sendWriting = function (u) {
   const id = uid(10);
   write('writing/' + id, { text, unit: u, ts: Date.now(), by: 'ari' });
   write(`days/${todayDS()}/tasks/write_${u}`, true);
+  App.notify('jenny', 'writing', '✍️ Ari wrote some Russian for you to check', text.slice(0, 120));
   Sound.complete(); toast('Sent to Jenny 💌'); App.closeSheet();
 };
 
@@ -1017,6 +1021,8 @@ App.jennySend = function (type) {
   if (type === 'note') { msg.text = ($('js-msg').value || '').trim(); if (!msg.text) { toast('Write something first'); return; } }
   write('inbox/' + id, msg);
   if (type === 'phrase' && draftAudio) { saveRecording('i_' + id, 'jenny', draftAudio.data, draftAudio.mime); draftAudio = null; }
+  const titles = { phrase: '💜 Jenny sent you a phrase', challenge: '🎯 Jenny sent you a challenge', note: '💌 A message from Jenny' };
+  App.notify('ari', 'inbox', titles[type], type === 'phrase' ? `${plain(msg.ru)}${msg.en ? ' — ' + msg.en : ''}` : msg.text.slice(0, 160));
   Sound.complete(); toast('Sent to Ari 💜'); VIEWS.jsend();
 };
 App.delInbox = id => { write('inbox/' + id, null); Sound.uncheck(); };
@@ -1042,6 +1048,7 @@ App.review = function (id, verdict) {
   if (verdict === 'fix') { r.correction = ($('fix-' + id).value || '').trim(); const n = ($('note-' + id).value || '').trim(); if (n) r.note = n; }
   else { const n = ($('note-' + id) || {}).value; if (n && n.trim()) r.note = n.trim(); }
   write('writing/' + id + '/review', r); Sound.complete(); toast('Sent back to Ari 💜');
+  App.notify('ari', 'review', '✅ Jenny checked your writing', verdict === 'ok' ? 'Perfect — no mistakes! 🎉' : 'She corrected it — tap to see her version.');
 };
 VIEWS.jrecord = function () {
   const units = UNITS.filter(u => isLearned(u.id) || u.id === nextUnit());
@@ -1060,6 +1067,112 @@ VIEWS.jrecord = function () {
   });
   $('view-jrecord').innerHTML = h;
 };
+
+/* ═════════════════ NOTIFICATIONS ═════════════════ */
+const NOTIF_DEFAULTS = {
+  ari:   { inbox: true, review: true, reminder: true, reminderTime: '18:00', streak: true, streakTime: '21:00' },
+  jenny: { dayDone: true, writing: true, nudge: false, nudgeTime: '20:00' },
+};
+const NOTIF_LABELS = {
+  ari:   [['inbox', '💜 When Jenny sends a phrase, challenge or message'], ['review', '✅ When Jenny checks your writing'],
+          ['reminder', '⏰ Daily reminder if you haven’t done your Russian', 'reminderTime'], ['streak', '🔥 Streak-saver if you still haven’t', 'streakTime']],
+  jenny: [['dayDone', '✅ When Ari finishes his Russian for the day'], ['writing', '✍️ When Ari sends writing to check'],
+          ['nudge', '💜 Evening nudge if Ari hasn’t practised', 'nudgeTime']],
+};
+const IS_IOS_N = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const STANDALONE_N = window.navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
+const pushUrl = () => (S.settings.pushUrl || '').replace(/\/+$/, '');
+const notifPrefs = role => Object.assign({}, NOTIF_DEFAULTS[role], ((S.settings.notif || {})[role]) || {});
+function pushSupported() { return 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window; }
+function b64uToBytes(s) { s = s.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; const b = atob(s); return Uint8Array.from(b, c => c.charCodeAt(0)); }
+App.notify = function (to, kind, title, body) {
+  const url = pushUrl(); if (!url || !local.space) return;
+  try {
+    fetch(url + '/notify', { method: 'POST', keepalive: true, headers: { 'Content-Type': 'text/plain' },
+      body: JSON.stringify({ space: local.space, to, kind, title, body }) }).catch(() => {});
+  } catch (e) {}
+};
+async function subscribeHere(interactive) {
+  const url = pushUrl(); if (!url) throw new Error('nourl');
+  const reg = await navigator.serviceWorker.ready;
+  const { key } = await (await fetch(url + '/vapid')).json();
+  let sub = await reg.pushManager.getSubscription();
+  if (sub && local.prefs.pushKey && local.prefs.pushKey !== key) { try { await sub.unsubscribe(); } catch (e) {} sub = null; }
+  if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64uToBytes(key) });
+  const r = await fetch(url + '/subscribe', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ space: local.space, role: local.role, sub: sub.toJSON() }) });
+  const res = await r.json();
+  if (!r.ok) throw new Error(res.error || 'subscribe failed');
+  local.prefs.pushOn = true; local.prefs.pushKey = key; local.prefs.pushChecked = todayDS(); persist(true);
+  return res;
+}
+App.enablePush = async function () {
+  if (!pushUrl()) { toast('Add the helper link first (step above)'); return; }
+  if (IS_IOS_N && !STANDALONE_N) { toast('Open the app from its home-screen icon first, then turn notifications on there', 6000); return; }
+  if (!pushSupported()) { toast(App.IN_WRAPPER ? 'Not possible inside Hermit — use the Chrome-installed app' : 'This browser can’t do notifications', 6000); return; }
+  let perm;
+  try { perm = await Notification.requestPermission(); } catch (e) { perm = 'denied'; }
+  if (perm !== 'granted') { toast('Notifications are blocked — allow them for this app in your phone’s Settings, then try again', 7000); return; }
+  try { await subscribeHere(true); Sound.complete(); toast('🔔 Notifications are on for this phone'); }
+  catch (e) { console.warn(e); toast(e.message === 'unknown space' ? 'The helper can’t see your sync space yet — check the sync pill is green' : 'Couldn’t reach the helper — check the link and your internet', 6000); }
+  App.scheduleRender();
+};
+App.disablePush = async function () {
+  try {
+    const reg = await navigator.serviceWorker.ready; const sub = await reg.pushManager.getSubscription();
+    if (sub) { fetch(pushUrl() + '/unsubscribe', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ space: local.space, role: local.role, endpoint: sub.endpoint }) }).catch(() => {}); await sub.unsubscribe(); }
+  } catch (e) {}
+  local.prefs.pushOn = false; persist(true); toast('Notifications off for this phone'); App.scheduleRender();
+};
+App.testPush = async function () {
+  try {
+    const r = await (await fetch(pushUrl() + '/test', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ space: local.space, role: local.role }) })).json();
+    toast(r.sent ? 'Test sent — it should pop up in a few seconds' : 'The helper has no notification address for this phone — tap “Turn on” again', 6000);
+  } catch (e) { toast('Couldn’t reach the helper'); }
+};
+App.savePushUrl = async function () {
+  let v = ($('push-url').value || '').trim();
+  if (v && !/^https?:\/\//.test(v)) v = 'https://' + v;
+  v = v.replace(/\/+$/, '');
+  if (!/^https:\/\/[a-z0-9.-]+\.workers\.dev$/i.test(v)) { toast('That doesn’t look like a workers.dev link — copy it from your Cloudflare Worker page', 6000); return; }
+  try { const r = await (await fetch(v + '/health')).json(); if (!r.ok) throw 0; }
+  catch (e) { toast('Couldn’t reach that link — check it’s the Worker’s URL and that it finished deploying', 6000); return; }
+  write('settings/pushUrl', v); Sound.check(); toast('Helper connected ✓ Now turn notifications on');
+};
+App.setNotif = function (key, val) { write(`settings/notif/${local.role}/${key}`, val); Sound.tap(); };
+function notifSettingsHTML() {
+  const url = pushUrl(); const p = notifPrefs(local.role); const on = local.prefs.pushOn && 'Notification' in window && Notification.permission === 'granted';
+  let h = `<div class="sec-label">🔔 Notifications</div><div class="card">`;
+  if (!url) {
+    h += `<div class="small muted">Step 1 — paste the link of your notification helper (your Cloudflare Worker, ending in <b>.workers.dev</b>).</div>
+      <div class="row" style="margin-top:10px"><input class="input grow" id="push-url" placeholder="https://….workers.dev" autocapitalize="off" autocomplete="off" inputmode="url"><button class="btn small" onclick="App.savePushUrl()">Save</button></div>`;
+  } else {
+    h += `<div class="small muted">Helper: <span style="color:var(--text)">${esc(url.replace('https://', ''))}</span> <a style="color:var(--blue)" onclick="App.write('settings/pushUrl', null)">change</a></div>`;
+    if (IS_IOS_N && !STANDALONE_N) h += `<div class="small" style="margin-top:10px;color:var(--gold)">On iPhone, notifications only work in the installed app — open it from its home-screen icon and turn them on there.</div>`;
+    h += on ? `<div class="row" style="margin-top:12px"><div class="grow" style="color:var(--green);font-weight:700">On for this phone ✓</div><button class="btn small ghost" onclick="App.testPush()">Send a test</button></div>
+              <button class="btn small ghost" style="margin-top:8px;width:100%" onclick="App.disablePush()">Turn off on this phone</button>`
+            : `<button class="btn" style="margin-top:12px" onclick="App.enablePush()">🔔 Turn on notifications on this phone</button>`;
+    h += `<div class="small muted" style="margin:16px 0 4px;font-weight:700;letter-spacing:.06em;text-transform:uppercase">Notify ${local.role === 'jenny' ? 'Jenny' : 'me'} about</div>`;
+    NOTIF_LABELS[local.role].forEach(([k, label, tk]) => {
+      h += `<div class="row" style="padding:9px 0;border-bottom:1px solid var(--border)"><div class="grow small">${label}</div>
+        ${tk ? `<input type="time" class="input" style="width:auto;padding:6px 8px;font-size:13px" value="${p[tk]}" onchange="App.setNotif('${tk}', this.value)">` : ''}
+        <button class="btn small ${p[k] ? 'green' : 'ghost'}" style="min-width:56px" onclick="App.setNotif('${k}', ${!p[k]})">${p[k] ? 'On' : 'Off'}</button></div>`;
+    });
+  }
+  return h + `</div>`;
+}
+/* keep this phone's subscription fresh (once a day, silently) */
+async function refreshPush() {
+  try {
+    if (!local.prefs.pushOn || !pushUrl() || !pushSupported() || Notification.permission !== 'granted') return;
+    if (local.prefs.pushChecked === todayDS()) return;
+    await subscribeHere(false);
+  } catch (e) { console.warn('push refresh', e); }
+}
+function updateBadge() {
+  if (!('setAppBadge' in navigator)) return;
+  const n = local.role === 'jenny' ? Object.values(S.writing).filter(w => !w.review).length : unseenInbox().length + unseenReviews().length;
+  try { n ? navigator.setAppBadge(n) : navigator.clearAppBadge(); } catch (e) {}
+}
 
 /* ═════════════════ SHEET / SETTINGS ═════════════════ */
 function openSheet() { $('backdrop').classList.add('open'); $('sheet').classList.add('open'); sheetRenderer && sheetRenderer(); $('sheet').querySelector('.sheet-scroll').scrollTop = 0; }
@@ -1098,6 +1211,7 @@ App.openSettings = function () {
       <div class="sec-label">Busy mode</div><div class="card"><div class="small muted">For exam weeks: days shrink to just flashcards and still count for your streak.</div>
         ${busy ? `<div style="margin-top:10px">On until <b>${fmtDate(S.settings.busyUntil)}</b></div><button class="btn ghost" style="margin-top:10px" onclick="App.setBusy(null)">Turn off</button>` :
         `<div class="row" style="margin-top:10px"><input type="date" class="input grow" id="busy-until" value="${addDays(todayDS(), 6)}" min="${todayDS()}"><button class="btn small" onclick="App.setBusy($('busy-until').value)">Turn on</button></div>`}</div>` : ''}
+      ${notifSettingsHTML()}
       <div class="sec-label">Russian voice</div><div class="card"><div class="small">${v ? `Using <b>${esc(v.name)}</b>` : '<span style="color:var(--gold)">No Russian voice found yet.</span>'}</div>
         <button class="btn ghost" style="margin-top:10px" onclick="App.Voice.speak('Привет! Я говорю по-русски.')">🔊 Test: «Привет! Я говорю по-русски.»</button>
         <div class="small muted" style="margin-top:10px;line-height:1.55">If it sounds English or silent: <b>Android</b> — Settings → search “Text-to-speech” → Speech Services by Google → Install voice data → Russian. <b>iPhone</b> — Settings → Accessibility → Spoken Content → Voices → Russian → download Milena. Jenny's recordings always play instead of the robot when she's recorded one.</div></div>
@@ -1130,7 +1244,7 @@ App.setBusy = function (until) {
 App.toggleSound = function () { local.prefs.sound = !local.prefs.sound; persist(); sheetRenderer(); };
 App.resetProgress = function (btn) {
   if (!btn.dataset.armed) { btn.dataset.armed = '1'; btn.textContent = 'Tap again to confirm'; setTimeout(() => { if (btn) { delete btn.dataset.armed; btn.textContent = 'Reset learning progress'; } }, 3000); return; }
-  write('lessons', null); write('cards', null); write('days', null); write('settings', null); frozenFor = null;
+  write('lessons', null); write('cards', null); write('days', null); write('settings/busyUntil', null); write('settings/busyFrom', null); frozenFor = null;
   toast('Learning progress reset'); App.closeSheet();
 };
 
@@ -1157,6 +1271,7 @@ function boot2() {
 }
 App.onReady = function () {
   if (local.role === 'ari' && S.meta && !S.meta.imported) App.importOld(true);
+  setTimeout(refreshPush, 1500);
   App.scheduleRender();
 };
 // midnight rollover

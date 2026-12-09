@@ -1,0 +1,18 @@
+# Russian for Jenny — notification helper.
+# Deployed by Cloudflare straight from this folder of the GitHub repo.
+# The Worker name below must match the project name in the Cloudflare dashboard.
+name = "russian-pwa-synced"
+main = "src/index.js"
+compatibility_date = "2025-11-01"
+keep_vars = true
+
+# Storage for push subscriptions + keys. No id on purpose: Cloudflare creates it on first deploy.
+[[kv_namespaces]]
+binding = "KV"
+
+# Check for reminders every 15 minutes
+[triggers]
+crons = ["*/15 * * * *"]
+
+[observability]
+enabled = true
