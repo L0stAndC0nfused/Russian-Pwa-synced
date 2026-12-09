@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#0a0a0b">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Русский">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<title>Russian for Jenny</title>
+<link rel="stylesheet" href="app.css?v=6.0.0">
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="topbar">
+  <div class="topbar-title" id="topbar-title">Сегодня</div>
+  <button class="sync-pill" id="sync-pill" onclick="App.openSyncInfo()" aria-label="Sync status">
+    <span class="sync-dot"></span><span class="sync-label" id="sync-label">Starting…</span>
+  </button>
+  <button class="icon-btn" onclick="App.openSettings()" aria-label="Settings">⚙︎</button>
+</header>
+
+<!-- MAIN VIEWS (filled by app.js) -->
+<main id="views">
+  <section class="view active" id="view-today"></section>
+  <section class="view" id="view-cal"></section>
+  <section class="view" id="view-learn"></section>
+  <section class="view" id="view-words"></section>
+  <section class="view" id="view-progress"></section>
+  <!-- Jenny-mode views -->
+  <section class="view" id="view-jhome"></section>
+  <section class="view" id="view-jsend"></section>
+  <section class="view" id="view-jcheck"></section>
+  <section class="view" id="view-jrecord"></section>
+</main>
+
+<nav class="bottom-nav" id="bottom-nav"></nav>
+
+<!-- SHEET -->
+<div class="backdrop" id="backdrop" onclick="App.closeSheet()"></div>
+<div class="sheet" id="sheet" role="dialog">
+  <div class="sheet-handle-wrap" id="sheet-handle"><div class="sheet-handle"></div></div>
+  <div class="sheet-scroll"><div class="sheet-body" id="sheet-body"></div></div>
+</div>
+
+<!-- FULL-SCREEN PLAYER (lessons, flashcards, drills) -->
+<div class="player" id="player">
+  <div class="player-top">
+    <button class="icon-btn" onclick="App.closePlayer()" aria-label="Close">✕</button>
+    <div class="player-progress"><div class="player-progress-fill" id="player-fill"></div></div>
+    <div class="player-count" id="player-count"></div>
+  </div>
+  <div class="player-body" id="player-body"></div>
+</div>
+
+<!-- TIMER -->
+<div class="timer-overlay" id="timer-overlay">
+  <button class="timer-btn-close" onclick="App.closeTimer()">✕</button>
+  <div class="timer-task-name" id="timer-task-name"></div>
+  <div class="timer-ring-wrap" id="timer-ring-wrap">
+    <svg class="timer-ring-svg" viewBox="0 0 220 220">
+      <circle class="t-ring-bg" cx="110" cy="110" r="98"/>
+      <circle class="t-ring-fill" id="t-ring" cx="110" cy="110" r="98" stroke-dasharray="615.75" stroke-dashoffset="0"/>
+    </svg>
+    <div class="timer-text-wrap">
+      <div class="timer-digits" id="timer-digits">00:00</div>
+      <div class="timer-status" id="timer-status">READY</div>
+    </div>
+  </div>
+  <div class="timer-controls">
+    <button class="timer-btn timer-btn-sm" onclick="App.resetTimer()">↺</button>
+    <button class="timer-btn timer-btn-main" id="timer-play-btn" onclick="App.toggleTimer()">▶</button>
+    <button class="timer-btn timer-btn-sm" onclick="App.addMinute()">+1</button>
+  </div>
+</div>
+
+<!-- SUBPAGE -->
+<div class="subpage" id="subpage">
+  <div class="subpage-header">
+    <button class="subpage-back" onclick="App.closeSub()">‹</button>
+    <div class="subpage-title" id="subpage-title"></div>
+  </div>
+  <div class="subpage-body" id="subpage-body"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="vendor/firebase-app-compat.js"></script>
+<script src="vendor/firebase-database-compat.js"></script>
+<script src="vendor/ts-fsrs.umd.js"></script>
+<script src="curriculum.js?v=6.0.0"></script>
+<script src="app.js?v=6.0.0"></script>
+<script src="player.js?v=6.0.0"></script>
+</body>
+</html>

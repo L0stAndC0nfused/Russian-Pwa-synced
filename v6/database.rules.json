@@ -1,0 +1,11 @@
+{
+  "rules": {
+    "progress": { ".read": true, ".write": false },
+    "spaces": {
+      "$space": {
+        ".read": "$space.length >= 16",
+        ".write": "$space.length >= 16"
+      }
+    }
+  }
+}
