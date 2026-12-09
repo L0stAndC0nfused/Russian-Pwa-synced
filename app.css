@@ -316,3 +316,15 @@ textarea.input{min-height:96px;resize:vertical;line-height:1.5}
   .frame-ru{font-size:34px}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.seg{display:flex;gap:6px}
+/* ── tutorial ── */
+.tour-hole{position:fixed;z-index:9000;border-radius:14px;box-shadow:0 0 0 9999px rgba(0,0,0,.72);border:2px solid var(--gold);pointer-events:none;transition:all .28s ease}
+.tour-block{position:fixed;inset:0;z-index:8999}
+.tour-card{position:fixed;z-index:9001;left:12px;right:12px;max-width:520px;margin:0 auto;background:var(--s2);border:1px solid var(--gold);border-radius:16px;padding:16px 16px 12px;box-shadow:0 10px 40px rgba(0,0,0,.6);transition:top .28s ease,bottom .28s ease}
+.tour-card h3{margin:0 0 6px;font-size:17px;color:var(--gold)}
+.tour-card p{margin:0 0 6px;line-height:1.5;font-size:14.5px}
+.tour-card ul{margin:4px 0 6px;padding-left:20px;font-size:14px;line-height:1.5}
+.tour-foot{display:flex;align-items:center;gap:8px;margin-top:10px}
+.tour-foot .grow{flex:1}
+.tour-dots{font-size:12px;color:var(--t2)}
+.tour-x{position:absolute;top:8px;right:10px;background:none;border:0;color:var(--t2);font-size:20px;cursor:pointer}

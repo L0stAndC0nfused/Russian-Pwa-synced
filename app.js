@@ -4,7 +4,7 @@
 (function () {
 'use strict';
 const App = window.App = window.App || {};
-const VERSION = '6.1.1';
+const VERSION = '6.2.0';
 const FULL_START = '2026-12-19';          // proper plan starts after mocks
 const WARMUP_START = '2026-12-09';
 const LS_KEY = 'ru6';
@@ -771,7 +771,7 @@ VIEWS.cal = function () {
   }
   $('view-cal').innerHTML = `<div class="cal-header"><div class="cal-month-label">${MN[m]} <span>${y}</span></div>
     <div class="cal-nav"><button class="icon-btn" onclick="App.calMove(-1)">‹</button><button class="icon-btn" onclick="App.calToday()">●</button><button class="icon-btn" onclick="App.calMove(1)">›</button></div></div>
-    <div class="weekday-row">${'MTWTFSS'.split('').map(c => `<div class="wd">${c}</div>`).join('')}</div>
+    <div class="weekday-row">${(App.lang && App.lang() === 'ru' ? ['Пн','Вт','Ср','Чт','Пт','Сб','Вс'] : 'MTWTFSS'.split('')).map(c => `<div class="wd">${c}</div>`).join('')}</div>
     <div class="cal-grid" id="cal-grid">${cells}</div>`;
   attachSwipe($('cal-grid'));
 };
@@ -985,13 +985,13 @@ VIEWS.jhome = function () {
   let h = installCard() + `<div class="card" style="margin-top:6px"><div class="today-ring">${ringSVG(req.length ? Math.round(doneN / req.length * 100) : 0, 64)}<div class="grow">
     <div style="font-weight:700;font-size:16px">Ari today: ${doneN}/${req.length}</div><div class="small muted">🔥 ${streak()} day streak · ${Object.values(S.cards).filter(c => c.st === 2).length} cards learned</div></div></div></div>`;
   if (toCheck) h += `<div class="big-action primary" onclick="App.go('jcheck')"><div class="ba-icon">✅</div><div class="grow"><div class="ba-title">${toCheck} thing${toCheck > 1 ? 's' : ''} to check</div><div class="ba-sub">Ari wrote some Russian for you</div></div><div class="task-go">›</div></div>`;
-  if (last) h += `<div class="card"><div class="small muted">He's just learned</div><div style="font-weight:700;font-size:16px;margin-top:4px">${esc(last.title)}</div><div style="color:var(--gold)">${R(last.ru)}</div>
+  if (last) h += `<div class="card jh-learned"><div class="small muted">He's just learned</div><div style="font-weight:700;font-size:16px;margin-top:4px">${esc(last.title)}</div><div style="color:var(--gold)">${R(last.ru)}</div>
     <div class="small muted" style="margin-top:8px">Try using it with him today — it helps it stick.</div></div>`;
   h += `<div class="sec-label">His plan today</div>`;
   plan.forEach((t, i) => h += taskHTML(ds, t, i, false));
   const mine = Object.entries(S.inbox).sort((a, b) => b[1].ts - a[1].ts).slice(0, 8);
   if (mine.length) {
-    h += `<div class="sec-label">You sent</div>`;
+    h += `<div class="sec-label jh-sent">You sent</div>`;
     mine.forEach(([id, m]) => h += `<div class="word-row"><div class="grow"><div style="font-weight:600">${m.type === 'phrase' ? R(m.ru) : esc(m.text)}</div><div class="small muted">${m.type}${m.type === 'challenge' ? (m.done ? ' · done ✓' : ' · not done yet') : m.seen ? ' · seen ✓' : ' · not seen yet'}</div></div><button class="event-del" onclick="App.delInbox('${id}')">✕</button></div>`);
   }
   $('view-jhome').innerHTML = h;
@@ -1087,6 +1087,8 @@ function pushSupported() { return 'serviceWorker' in navigator && 'PushManager' 
 function b64uToBytes(s) { s = s.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; const b = atob(s); return Uint8Array.from(b, c => c.charCodeAt(0)); }
 App.notify = function (to, kind, title, body) {
   const url = pushUrl(); if (!url || !local.space) return;
+  const tl = ((S.settings.lang || {})[to]) || (to === 'jenny' ? 'ru' : 'en');   // in the other person's language
+  if (App.trFor) { title = App.trFor(title, tl); body = App.trFor(body, tl); }
   try {
     fetch(url + '/notify', { method: 'POST', keepalive: true, headers: { 'Content-Type': 'text/plain' },
       body: JSON.stringify({ space: local.space, to, kind, title, body }) }).catch(() => {});
@@ -1147,7 +1149,7 @@ App.savePushUrl = async function () {
 App.setNotif = function (key, val) { write(`settings/notif/${local.role}/${key}`, val); Sound.tap(); };
 function notifSettingsHTML() {
   const url = pushUrl(); const p = notifPrefs(local.role); const on = local.prefs.pushOn && 'Notification' in window && Notification.permission === 'granted';
-  let h = `<div class="sec-label">🔔 Notifications</div><div class="card">`;
+  let h = `<div class="sec-label">🔔 Notifications</div><div class="card" id="set-notif">`;
   if (!url) {
     h += `<div class="small muted">Step 1 — paste the link of your notification helper (your Cloudflare Worker, ending in <b>.workers.dev</b>).</div>
       <div class="row" style="margin-top:10px"><input class="input grow" id="push-url" placeholder="https://….workers.dev" autocapitalize="off" autocomplete="off" inputmode="url"><button class="btn small" onclick="App.savePushUrl()">Save</button></div>`;
@@ -1211,18 +1213,22 @@ App.openSettings = function () {
     const v = Voice.voice; const busy = S.settings.busyUntil && S.settings.busyUntil >= todayDS();
     $('sheet-body').innerHTML = `<div class="sheet-title">Settings</div>
       <div class="sec-label">This phone</div>
-      <div class="card"><div class="row"><div class="grow">Using as <b>${local.role === 'jenny' ? 'Jenny 🙋‍♀️' : 'Ari 🙋‍♂️'}</b></div><button class="btn small ghost" onclick="App.switchRole()">Switch</button></div></div>
-      ${local.role === 'ari' ? `<div class="sec-label">Jenny</div><div class="card"><div class="small muted">Send Jenny this link — opening it on her iPhone sets up Jenny mode. Then she taps Share → Add to Home Screen.</div>
+      <div class="card" id="set-role"><div class="row"><div class="grow">Using as <b>${local.role === 'jenny' ? 'Jenny 🙋‍♀️' : 'Ari 🙋‍♂️'}</b></div><button class="btn small ghost" onclick="App.switchRole()">Switch</button></div></div>
+      ${local.role === 'ari' ? `<div class="sec-label">Jenny</div><div class="card" id="set-invite"><div class="small muted">Send Jenny this link — opening it on her iPhone sets up Jenny mode. Then she taps Share → Add to Home Screen.</div>
         <button class="btn purple" style="margin-top:12px" onclick="App.shareInvite()">💌 Invite Jenny</button>
         <div class="small muted" style="margin-top:10px">Sync code</div><div class="code">${esc(local.space || '')}</div></div>
-      <div class="sec-label">Busy mode</div><div class="card"><div class="small muted">For exam weeks: days shrink to just flashcards and still count for your streak.</div>
+      <div class="sec-label">Busy mode</div><div class="card" id="set-busy"><div class="small muted">For exam weeks: days shrink to just flashcards and still count for your streak.</div>
         ${busy ? `<div style="margin-top:10px">On until <b>${fmtDate(S.settings.busyUntil)}</b></div><button class="btn ghost" style="margin-top:10px" onclick="App.setBusy(null)">Turn off</button>` :
         `<div class="row" style="margin-top:10px"><input type="date" class="input grow" id="busy-until" value="${addDays(todayDS(), 6)}" min="${todayDS()}"><button class="btn small" onclick="App.setBusy($('busy-until').value)">Turn on</button></div>`}</div>` : ''}
       ${notifSettingsHTML()}
-      <div class="sec-label">Russian voice</div><div class="card"><div class="small">${v ? `Using <b>${esc(v.name)}</b>` : '<span style="color:var(--gold)">No Russian voice found yet.</span>'}</div>
+      <div class="sec-label">Russian voice</div><div class="card" id="set-voice"><div class="small">${v ? `Using <b>${esc(v.name)}</b>` : '<span style="color:var(--gold)">No Russian voice found yet.</span>'}</div>
         <button class="btn ghost" style="margin-top:10px" onclick="App.Voice.speak('Привет! Я говорю по-русски.')">🔊 Test: «Привет! Я говорю по-русски.»</button>
         <div class="small muted" style="margin-top:10px;line-height:1.55">If it sounds English or silent: <b>Android</b> — Settings → search “Text-to-speech” → Speech Services by Google → Install voice data → Russian. <b>iPhone</b> — Settings → Accessibility → Spoken Content → Voices → Russian → download Milena. Jenny's recordings always play instead of the robot when she's recorded one.</div></div>
       <div class="sec-label">General</div>
+      <div class="card" id="set-tutorial"><div class="row"><div class="grow"><b>App tutorial</b><div class="small muted">A guided tour of every feature, step by step.</div></div></div>
+        <button class="btn purple" style="margin-top:10px" onclick="App.startTour()">📖 Start the tutorial</button></div>
+      <div class="card" id="set-lang"><div class="row"><div class="grow">Language</div>
+        <div class="seg" data-notr><button class="btn small ${App.lang() === 'en' ? '' : 'ghost'}" onclick="App.setLang('en')">English</button><button class="btn small ${App.lang() === 'ru' ? '' : 'ghost'}" onclick="App.setLang('ru')">Русский</button></div></div></div>
       <div class="card"><div class="row"><div class="grow">Sounds</div><button class="btn small ghost" onclick="App.toggleSound()">${local.prefs.sound ? 'On' : 'Off'}</button></div></div>
       ${local.role === 'ari' ? `<div class="card"><div class="small muted">Bring over events, custom words and voice recordings from the old app (it runs automatically once; use this if it couldn't the first time).</div><button class="btn ghost" style="margin-top:10px" onclick="App.importOld(false)">Import old data</button></div>
       <div class="card"><div class="small muted">Wipe lessons, flashcards and day ticks (keeps events, words, recordings and Jenny's stuff).</div><button class="btn red" style="margin-top:10px" id="reset-btn" onclick="App.resetProgress(this)">Reset learning progress</button></div>` : ''}
@@ -1231,7 +1237,10 @@ App.openSettings = function () {
   openSheet();
 };
 App.switchRole = function () {
-  local.role = local.role === 'jenny' ? 'ari' : 'jenny'; persist(true); App.closeSheet(); boot2();
+  const before = App.lang();
+  local.role = local.role === 'jenny' ? 'ari' : 'jenny'; persist(true); App.closeSheet();
+  if (App.lang() !== before) { App.write('settings/lang/' + local.role, App.lang()); if (local.prefs.pushOn) subscribeHere(false).catch(() => {}); setTimeout(() => location.reload(), 400); return; }
+  boot2();
   if (local.prefs.pushOn) subscribeHere(false).then(() => toast('Notifications now go to ' + (local.role === 'jenny' ? 'Jenny' : 'Ari') + ' on this phone')).catch(() => {});
 };
 App.shareInvite = async function () {

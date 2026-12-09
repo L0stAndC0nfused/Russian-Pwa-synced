@@ -145,7 +145,9 @@ export async function runReminders(env, date = new Date()) {
   const log = [];
   for (const space of spaces) {
     try {
-      const [day, meta, ari, jenny] = await Promise.all([fb(space, `days/${ds}`), fb(space, 'meta'), prefsFor(space, 'ari'), prefsFor(space, 'jenny')]);
+      const [day, meta, ari, jenny] = await Promise.all([fb(space, `days/${ds}`), fb(space, 'meta'), prefsFor(space, 'ari'), prefsFor(space, 'jenny'), ]);
+      const langs = (await fb(space, 'settings/lang').catch(() => null)) || {};
+      const ru = r => (langs[r] || (r === 'jenny' ? 'ru' : 'en')) === 'ru';
       if (!meta) continue;
       const done = !!(day && (day.full || day.mark));
       const plan = day && day.plan ? Object.values(day.plan).filter(t => !t.optional) : [];
@@ -158,11 +160,11 @@ export async function runReminders(env, date = new Date()) {
         log.push(type); await fn();
       };
       if (!done && ari.reminder && hm >= ari.reminderTime)
-        await once('reminder', () => pushTo(env, space, 'ari', { title: 'Время для русского 🇷🇺', body: mins ? `Today's plan is waiting — about ${mins} min.` : 'Your Russian is waiting for you.', tag: 'reminder', url: APP_URL }));
+        await once('reminder', () => pushTo(env, space, 'ari', { title: 'Время для русского 🇷🇺', body: ru('ari') ? (mins ? `План на сегодня ждёт — около ${mins} мин.` : 'Русский ждёт тебя.') : (mins ? `Today's plan is waiting — about ${mins} min.` : 'Your Russian is waiting for you.'), tag: 'reminder', url: APP_URL }));
       if (!done && ari.streak && streak > 0 && hm >= ari.streakTime)
-        await once('streak', () => pushTo(env, space, 'ari', { title: `🔥 Don't lose your ${streak}-day streak`, body: 'Even just your flashcards keeps it going.', tag: 'streak', url: APP_URL }));
+        await once('streak', () => pushTo(env, space, 'ari', { title: ru('ari') ? `🔥 Не потеряй серию: ${streak} дн.` : `🔥 Don't lose your ${streak}-day streak`, body: ru('ari') ? 'Даже одни карточки сохранят серию.' : 'Even just your flashcards keeps it going.', tag: 'streak', url: APP_URL }));
       if (!done && jenny.nudge && hm >= jenny.nudgeTime)
-        await once('nudge', () => pushTo(env, space, 'jenny', { title: 'Ari hasn’t done his Russian yet', body: 'Send him a challenge or a phrase? 💜', tag: 'nudge', url: APP_URL }));
+        await once('nudge', () => pushTo(env, space, 'jenny', { title: ru('jenny') ? 'Ари ещё не занимался русским' : 'Ari hasn’t done his Russian yet', body: ru('jenny') ? 'Отправишь ему задание или фразу? 💜' : 'Send him a challenge or a phrase? 💜', tag: 'nudge', url: APP_URL }));
     } catch (e) { log.push('error ' + space.slice(0, 6) + ': ' + (e && e.message)); }
   }
   return log;
@@ -206,7 +208,9 @@ async function handle(req, env) {
   }
   if (url.pathname === '/test') {
     if (!ROLES.includes(role)) return json({ error: 'bad role' }, 400);
-    const r = await pushTo(env, space, role, { title: 'Работает! 🎉', body: 'Notifications are working on this phone.', tag: 'test', url: APP_URL });
+    const lg = await fb(space, `settings/lang/${role}`).catch(() => null);
+    const isRu = (lg || (role === 'jenny' ? 'ru' : 'en')) === 'ru';
+    const r = await pushTo(env, space, role, { title: 'Работает! 🎉', body: isRu ? 'Уведомления на этом телефоне работают.' : 'Notifications are working on this phone.', tag: 'test', url: APP_URL });
     return json({ ok: true, ...r });
   }
   return json({ error: 'not found' }, 404);

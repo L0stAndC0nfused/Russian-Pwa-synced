@@ -7,10 +7,12 @@ Ari's Russian learning app — a PWA hosted on GitHub Pages, synced between Ari'
 - **Daily plan**: progress-based — missing a day never piles up undone lessons. Mon/Wed learn, Tue/Thu practise + write for Jenny, Fri mix-up quiz, Sat Russian-only chat, Sun listening. Busy mode = flashcards only.
 - **Flashcards**: FSRS spaced repetition (`vendor/ts-fsrs.umd.js`).
 - **Jenny mode**: send phrases (with her voice), challenges and messages; check Ari's writing; record native audio for lesson phrases.
+- **Language**: English or Русский per phone (⚙ Settings → Language). Jenny defaults to Russian, Ari to English. `i18n.js` swaps the on-screen text; lesson content stays as written.
+- **Tutorial**: ⚙ Settings → App tutorial — a spotlight tour of every feature, separate for Ari and Jenny, in both languages (`tour.js`).
 - **Offline**: service worker caches the whole app; progress saves on the phone first and syncs when back online.
 
 ## Files
-`index.html` · `app.css` · `app.js` (storage, sync, plans, views) · `player.js` (lessons, cards, drills) · `curriculum.js` · `sw.js` · `manifest.json` · `icons/` · `vendor/` (Firebase compat SDK 10.14.1, ts-fsrs 4.7.1)
+`index.html` · `app.css` · `app.js` (storage, sync, plans, views) · `player.js` (lessons, cards, drills) · `curriculum.js` · `i18n.js` (Russian interface) · `tour.js` (tutorial) · `sw.js` · `manifest.json` · `icons/` · `vendor/` (Firebase compat SDK 10.14.1, ts-fsrs 4.7.1)
 
 ## Firebase rules
 Paste `database.rules.json` into Firebase console → Realtime Database → Rules. Data lives under `spaces/<sync code>`; the old v5 data at `progress` stays readable (for the one-time import) but can't be written.
