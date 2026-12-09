@@ -1,7 +1,7 @@
 /* Russian for Jenny — service worker. Bump VERSION on every release. */
-const VERSION = 'ru-v6.1.0';
+const VERSION = 'ru-v6.1.1';
 const SHELL = [
-  './', './index.html', './app.css?v=6.1.0', './app.js?v=6.1.0', './player.js?v=6.1.0', './curriculum.js?v=6.1.0',
+  './', './index.html', './app.css?v=6.1.1', './app.js?v=6.1.1', './player.js?v=6.1.1', './curriculum.js?v=6.1.1',
   './vendor/firebase-app-compat.js', './vendor/firebase-database-compat.js', './vendor/ts-fsrs.umd.js',
   './manifest.json', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png', './icons/maskable-512.png', './icons/badge-96.png'
 ];

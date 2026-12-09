@@ -4,7 +4,7 @@
 (function () {
 'use strict';
 const App = window.App = window.App || {};
-const VERSION = '6.1.0';
+const VERSION = '6.1.1';
 const FULL_START = '2026-12-19';          // proper plan starts after mocks
 const WARMUP_START = '2026-12-09';
 const LS_KEY = 'ru6';
@@ -1102,7 +1102,10 @@ async function subscribeHere(interactive) {
   const r = await fetch(url + '/subscribe', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ space: local.space, role: local.role, sub: sub.toJSON() }) });
   const res = await r.json();
   if (!r.ok) throw new Error(res.error || 'subscribe failed');
-  local.prefs.pushOn = true; local.prefs.pushKey = key; local.prefs.pushChecked = todayDS(); persist(true);
+  if (local.prefs.pushRole && local.prefs.pushRole !== local.role) {   // phone switched person: drop the old registration
+    fetch(url + '/unsubscribe', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ space: local.space, role: local.prefs.pushRole, endpoint: sub.endpoint }) }).catch(() => {});
+  }
+  local.prefs.pushOn = true; local.prefs.pushKey = key; local.prefs.pushRole = local.role; local.prefs.pushChecked = todayDS(); persist(true);
   return res;
 }
 App.enablePush = async function () {
@@ -1123,10 +1126,13 @@ App.disablePush = async function () {
   } catch (e) {}
   local.prefs.pushOn = false; persist(true); toast('Notifications off for this phone'); App.scheduleRender();
 };
-App.testPush = async function () {
+App.testPush = async function (other) {
+  const role = other ? (local.role === 'jenny' ? 'ari' : 'jenny') : local.role;
+  const name = role === 'jenny' ? 'Jenny' : 'Ari';
   try {
-    const r = await (await fetch(pushUrl() + '/test', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ space: local.space, role: local.role }) })).json();
-    toast(r.sent ? 'Test sent — it should pop up in a few seconds' : 'The helper has no notification address for this phone — tap “Turn on” again', 6000);
+    const r = await (await fetch(pushUrl() + '/test', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ space: local.space, role }) })).json();
+    if (other) toast(r.sent ? `Test sent to ${name}’s phone ✓` : `${name}’s phone hasn’t turned notifications on yet`, 6000);
+    else toast(r.sent ? 'Test sent — it should pop up in a few seconds' : 'The helper has no notification address for this phone — tap “Turn on” again', 6000);
   } catch (e) { toast('Couldn’t reach the helper'); }
 };
 App.savePushUrl = async function () {
@@ -1149,6 +1155,7 @@ function notifSettingsHTML() {
     h += `<div class="small muted">Helper: <span style="color:var(--text)">${esc(url.replace('https://', ''))}</span> <a style="color:var(--blue)" onclick="App.write('settings/pushUrl', null)">change</a></div>`;
     if (IS_IOS_N && !STANDALONE_N) h += `<div class="small" style="margin-top:10px;color:var(--gold)">On iPhone, notifications only work in the installed app — open it from its home-screen icon and turn them on there.</div>`;
     h += on ? `<div class="row" style="margin-top:12px"><div class="grow" style="color:var(--green);font-weight:700">On for this phone ✓</div><button class="btn small ghost" onclick="App.testPush()">Send a test</button></div>
+              <button class="btn small ghost" style="margin-top:8px;width:100%" onclick="App.testPush(true)">📨 Send a test to ${local.role === 'jenny' ? 'Ari' : 'Jenny'}’s phone</button>
               <button class="btn small ghost" style="margin-top:8px;width:100%" onclick="App.disablePush()">Turn off on this phone</button>`
             : `<button class="btn" style="margin-top:12px" onclick="App.enablePush()">🔔 Turn on notifications on this phone</button>`;
     h += `<div class="small muted" style="margin:16px 0 4px;font-weight:700;letter-spacing:.06em;text-transform:uppercase">Notify ${local.role === 'jenny' ? 'Jenny' : 'me'} about</div>`;
@@ -1164,7 +1171,7 @@ function notifSettingsHTML() {
 async function refreshPush() {
   try {
     if (!local.prefs.pushOn || !pushUrl() || !pushSupported() || Notification.permission !== 'granted') return;
-    if (local.prefs.pushChecked === todayDS()) return;
+    if (local.prefs.pushChecked === todayDS() && local.prefs.pushRole === local.role) return;
     await subscribeHere(false);
   } catch (e) { console.warn('push refresh', e); }
 }
@@ -1223,7 +1230,10 @@ App.openSettings = function () {
   };
   openSheet();
 };
-App.switchRole = function () { local.role = local.role === 'jenny' ? 'ari' : 'jenny'; persist(true); App.closeSheet(); boot2(); };
+App.switchRole = function () {
+  local.role = local.role === 'jenny' ? 'ari' : 'jenny'; persist(true); App.closeSheet(); boot2();
+  if (local.prefs.pushOn) subscribeHere(false).then(() => toast('Notifications now go to ' + (local.role === 'jenny' ? 'Jenny' : 'Ari') + ' on this phone')).catch(() => {});
+};
 App.shareInvite = async function () {
   const link = location.origin + location.pathname + '#join=' + local.space + '&as=jenny';
   const text = 'Привет! Open this in Safari or Chrome to join my Russian app 💜 ' + link;
