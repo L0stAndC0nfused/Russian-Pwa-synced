@@ -4,7 +4,7 @@
 (function () {
 'use strict';
 const App = window.App = window.App || {};
-const VERSION = '6.0.0';
+const VERSION = '6.0.1';
 const FULL_START = '2026-12-19';          // proper plan starts after mocks
 const WARMUP_START = '2026-12-09';
 const LS_KEY = 'ru6';
@@ -183,6 +183,9 @@ App.write = write;
 
 /* ═════════════════ AUDIO (recordings + text-to-speech) ═════════════════ */
 const memAudio = {};
+/* Android WebView wrappers (Hermit etc.) have no text-to-speech, speech recognition or reliable offline mode */
+const IN_WRAPPER = /; wv\)/.test(navigator.userAgent) || !('speechSynthesis' in window);
+App.IN_WRAPPER = IN_WRAPPER;
 const Voice = App.Voice = {
   voice: null, all: [],
   init() {
@@ -195,7 +198,10 @@ const Voice = App.Voice = {
     return ru.find(v => /google/i.test(v.name)) || ru.find(v => /milena|yuri|katya/i.test(v.name)) || ru[0] || null;
   },
   speak(text, rate = 0.85) {
-    if (!('speechSynthesis' in window)) { toast('This phone can’t read Russian aloud'); return; }
+    if (!('speechSynthesis' in window)) {
+      toast(IN_WRAPPER ? 'No Russian voice inside Hermit-style apps. Open the app in Chrome and use ⋮ → Add to Home screen instead.' : 'This browser can’t read Russian aloud — try Chrome', 6000);
+      return;
+    }
     try {
       speechSynthesis.cancel();
       const u = new SpeechSynthesisUtterance(plain(text).replace(/[«»]/g, ''));
@@ -583,6 +589,8 @@ VIEWS.today = function () {
     <div class="hero-big">${warm ? 'Warm-up day' : pct === 100 ? 'All done! 🎉' : 'Today'}</div>
     <div class="hero-row"><span class="pill" style="background:${stage.color}22;color:${stage.color}">${stage.name}</span>
     <span class="pill" style="background:#d4a84322;color:var(--gold)">🔥 ${streak()} day streak</span></div></div>`;
+  if (IN_WRAPPER) h += `<div class="card small" style="margin-top:12px;border-color:var(--gold)">⚠️ You're in an app wrapper (like Hermit), so the Russian voice and speech checking won't work. Move to Chrome instead:<br>1. Tap the button below to copy your link.<br>2. Paste it into Chrome, tap <b>Ari</b>.<br>3. ⋮ → <b>Add to Home screen</b>. Your progress comes with you.
+    <button class="btn small" style="margin-top:10px;width:100%" onclick="App.copyMoveLink()">📋 Copy my link for Chrome</button></div>`;
   if (warm) h += `<div class="card small muted" style="margin-top:12px">Mocks mode until 18 Dec: 5–10 minutes a day. The full plan starts on <b style="color:var(--text)">Saturday 19 December</b>.</div>`;
   if (busyOn(ds)) h += `<div class="card busy-banner small" style="margin-top:12px">🧘 Busy mode is on until ${fmtDate(S.settings.busyUntil)}. Only flashcards today. <a style="color:var(--blue)" onclick="App.setBusy(null)">Turn off</a></div>`;
   // Jenny inbox
@@ -1085,6 +1093,11 @@ App.shareInvite = async function () {
   const text = 'Привет! Open this on your phone to join my Russian app 💜 ' + link;
   try { if (navigator.share) { await navigator.share({ title: 'Russian for Jenny', text, url: link }); return; } } catch (e) { if (e.name === 'AbortError') return; }
   try { await navigator.clipboard.writeText(link); toast('Invite link copied — paste it to Jenny'); } catch (e) { toast('Copy this: ' + link, 8000); }
+};
+App.copyMoveLink = async function () {
+  const link = location.origin + location.pathname + '#join=' + local.space;
+  try { await navigator.clipboard.writeText(link); toast('Copied — now paste it into Chrome'); }
+  catch (e) { toast('Copy this into Chrome: ' + link, 10000); }
 };
 App.setBusy = function (until) {
   if (until) { write('settings/busyUntil', until); write('settings/busyFrom', todayDS()); toast('Busy mode on 🧘'); }
