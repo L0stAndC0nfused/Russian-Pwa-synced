@@ -4,7 +4,7 @@
 (function () {
 'use strict';
 const App = window.App = window.App || {};
-const VERSION = '6.0.1';
+const VERSION = '6.0.2';
 const FULL_START = '2026-12-19';          // proper plan starts after mocks
 const WARMUP_START = '2026-12-09';
 const LS_KEY = 'ru6';
@@ -515,14 +515,17 @@ function renderOnboarding() {
       <div class="step-text">Your phone and Jenny's share a private space. Start a new one (you can invite Jenny next), or type a code you already have.</div>
       <button class="btn" style="margin-top:20px" onclick="App.createSpace()">✨ Start fresh</button>
       <div class="sec-label">Already have a code?</div>
-      <div class="row"><input class="input grow" id="join-code" placeholder="ru-xxxxxxxxxxxxxxxx" autocapitalize="off" autocomplete="off"><button class="btn small" onclick="App.joinSpace()">Join</button></div>
+      <button class="btn ghost" onclick="App.pasteInvite()">📋 Paste my link</button>
+      <div class="row" style="margin-top:10px"><input class="input grow" id="join-code" placeholder="ru-xxxxxxxxxxxxxxxx" autocapitalize="off" autocomplete="off"><button class="btn small" onclick="App.joinSpace()">Join</button></div>
       <button class="btn ghost" style="margin-top:22px" onclick="App.setRole(null)">‹ Back</button>
     </div>`;
   } else {
     v.innerHTML = `<div class="onboard">
       <div class="step-title">Привет, Дженни! 💜</div>
       <div class="step-text">Ask Ari to send you the invite link from his app (Settings → Invite Jenny) and open it on this phone. Or paste the code here:</div>
-      <div class="row" style="margin-top:16px"><input class="input grow" id="join-code" placeholder="ru-xxxxxxxxxxxxxxxx" autocapitalize="off" autocomplete="off"><button class="btn small purple" onclick="App.joinSpace()">Join</button></div>
+      <button class="btn purple" style="margin-top:16px" onclick="App.pasteInvite()">📋 Paste invite link</button>
+      <div class="small muted" style="margin:14px 0 8px">…or type the code:</div>
+      <div class="row"><input class="input grow" id="join-code" placeholder="ru-xxxxxxxxxxxxxxxx" autocapitalize="off" autocomplete="off"><button class="btn small purple" onclick="App.joinSpace()">Join</button></div>
       <button class="btn ghost" style="margin-top:22px" onclick="App.setRole(null)">‹ Back</button>
     </div>`;
   }
@@ -534,6 +537,13 @@ App.createSpace = function () {
   write('meta/created', Date.now()); write('meta/version', VERSION); write('meta/start', WARMUP_START); write('meta/fullStart', FULL_START);
   boot2();
   setTimeout(() => App.importOld(true), 800);
+};
+App.pasteInvite = async function () {
+  let text = '';
+  try { text = await navigator.clipboard.readText(); } catch (e) {}
+  const m = /join=([a-z0-9-]{16,40})/i.exec(text || '') || /\b(ru-[a-z0-9]{16})\b/i.exec(text || '');
+  if (!m) { toast('No invite link found — copy the link from Ari’s message first, or type the code', 5000); return; }
+  $('join-code').value = m[1].toLowerCase(); App.joinSpace();
 };
 App.joinSpace = function () {
   const code = ($('join-code').value || '').trim().toLowerCase();
@@ -950,13 +960,25 @@ App.openSubpage = function (kind) {
 App.closeSub = function () { Sound.close(); $('subpage').classList.remove('open'); App.subRenderer = null; };
 
 /* ═════════════════ JENNY MODE ═════════════════ */
+const IS_IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const STANDALONE = window.navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
+function installCard() {
+  if (!IS_IOS || STANDALONE) return '';
+  return `<div class="card" style="margin-top:6px;border-color:var(--purple)"><div style="font-weight:700;font-size:16px">📲 Make it an app on your iPhone</div>
+    <div class="small" style="line-height:1.7;margin-top:6px">1. Tap <b>Copy invite</b> below.<br>2. Tap Safari's <b>Share</b> button (square with an arrow) → <b>Add to Home Screen</b> → <b>Add</b>.<br>3. Open it from your home screen, tap <b>Jenny</b> → <b>Paste invite link</b>.</div>
+    <button class="btn small purple" style="margin-top:10px;width:100%" onclick="App.copyInviteSelf()">📋 Copy invite</button></div>`;
+}
+App.copyInviteSelf = async function () {
+  const link = location.origin + location.pathname + '#join=' + local.space + '&as=' + (local.role || 'jenny');
+  try { await navigator.clipboard.writeText(link); toast('Copied ✓ Now: Share → Add to Home Screen'); } catch (e) { toast('Your code: ' + local.space, 10000); }
+};
 VIEWS.jhome = function () {
   const ds = todayDS(); const plan = todayPlan();
   const req = plan.filter(t => !t.optional); const doneN = req.filter(t => taskDone(ds, t)).length;
   const toCheck = Object.values(S.writing).filter(w => !w.review).length;
   const learned = UNITS.filter(u => isLearned(u.id));
   const last = learned[learned.length - 1];
-  let h = `<div class="card" style="margin-top:6px"><div class="today-ring">${ringSVG(req.length ? Math.round(doneN / req.length * 100) : 0, 64)}<div class="grow">
+  let h = installCard() + `<div class="card" style="margin-top:6px"><div class="today-ring">${ringSVG(req.length ? Math.round(doneN / req.length * 100) : 0, 64)}<div class="grow">
     <div style="font-weight:700;font-size:16px">Ari today: ${doneN}/${req.length}</div><div class="small muted">🔥 ${streak()} day streak · ${Object.values(S.cards).filter(c => c.st === 2).length} cards learned</div></div></div></div>`;
   if (toCheck) h += `<div class="big-action primary" onclick="App.go('jcheck')"><div class="ba-icon">✅</div><div class="grow"><div class="ba-title">${toCheck} thing${toCheck > 1 ? 's' : ''} to check</div><div class="ba-sub">Ari wrote some Russian for you</div></div><div class="task-go">›</div></div>`;
   if (last) h += `<div class="card"><div class="small muted">He's just learned</div><div style="font-weight:700;font-size:16px;margin-top:4px">${esc(last.title)}</div><div style="color:var(--gold)">${R(last.ru)}</div>
@@ -1090,7 +1112,7 @@ App.openSettings = function () {
 App.switchRole = function () { local.role = local.role === 'jenny' ? 'ari' : 'jenny'; persist(true); App.closeSheet(); boot2(); };
 App.shareInvite = async function () {
   const link = location.origin + location.pathname + '#join=' + local.space + '&as=jenny';
-  const text = 'Привет! Open this on your phone to join my Russian app 💜 ' + link;
+  const text = 'Привет! Open this in Safari to join my Russian app 💜 ' + link;
   try { if (navigator.share) { await navigator.share({ title: 'Russian for Jenny', text, url: link }); return; } } catch (e) { if (e.name === 'AbortError') return; }
   try { await navigator.clipboard.writeText(link); toast('Invite link copied — paste it to Jenny'); } catch (e) { toast('Copy this: ' + link, 8000); }
 };
