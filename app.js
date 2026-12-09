@@ -4,7 +4,7 @@
 (function () {
 'use strict';
 const App = window.App = window.App || {};
-const VERSION = '6.0.2';
+const VERSION = '6.0.3';
 const FULL_START = '2026-12-19';          // proper plan starts after mocks
 const WARMUP_START = '2026-12-09';
 const LS_KEY = 'ru6';
@@ -965,7 +965,7 @@ const STANDALONE = window.navigator.standalone === true || (window.matchMedia &&
 function installCard() {
   if (!IS_IOS || STANDALONE) return '';
   return `<div class="card" style="margin-top:6px;border-color:var(--purple)"><div style="font-weight:700;font-size:16px">📲 Make it an app on your iPhone</div>
-    <div class="small" style="line-height:1.7;margin-top:6px">1. Tap <b>Copy invite</b> below.<br>2. Tap Safari's <b>Share</b> button (square with an arrow) → <b>Add to Home Screen</b> → <b>Add</b>.<br>3. Open it from your home screen, tap <b>Jenny</b> → <b>Paste invite link</b>.</div>
+    <div class="small" style="line-height:1.7;margin-top:6px">1. Tap <b>Copy invite</b> below.<br>2. Tap the <b>Share</b> button (square with an arrow — in Chrome it's in the address bar) → <b>Add to Home Screen</b> → <b>Add</b>.<br>3. Open it from your home screen, tap <b>Jenny</b> → <b>Paste invite link</b>.</div>
     <button class="btn small purple" style="margin-top:10px;width:100%" onclick="App.copyInviteSelf()">📋 Copy invite</button></div>`;
 }
 App.copyInviteSelf = async function () {
@@ -1112,7 +1112,7 @@ App.openSettings = function () {
 App.switchRole = function () { local.role = local.role === 'jenny' ? 'ari' : 'jenny'; persist(true); App.closeSheet(); boot2(); };
 App.shareInvite = async function () {
   const link = location.origin + location.pathname + '#join=' + local.space + '&as=jenny';
-  const text = 'Привет! Open this in Safari to join my Russian app 💜 ' + link;
+  const text = 'Привет! Open this in Safari or Chrome to join my Russian app 💜 ' + link;
   try { if (navigator.share) { await navigator.share({ title: 'Russian for Jenny', text, url: link }); return; } } catch (e) { if (e.name === 'AbortError') return; }
   try { await navigator.clipboard.writeText(link); toast('Invite link copied — paste it to Jenny'); } catch (e) { toast('Copy this: ' + link, 8000); }
 };
