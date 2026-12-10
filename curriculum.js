@@ -1,7 +1,7 @@
 /* ════════════════════════════════════════════════════════════════
    RUSSIAN FOR JENNY — CURRICULUM (v6)
    Method: sentence frames + swap words ("chunks"), spaced repetition,
-   say it out loud, then use it with Jenny.
+   say it out loud, then use it with Женя.
 
    Authoring notes
    - An apostrophe after a vowel marks stress:  "понима'ю" → понима́ю
@@ -10,7 +10,7 @@
    - Frames use ___ for the gap. Each slot is [russian, english] or
      [russian, english-insert, full-english-sentence] when the plain
      insert would read badly.
-   - Ari is male, so "я" forms are masculine; anything said TO Jenny
+   - Ari is male, so "я" forms are masculine; anything said TO Женя
      uses feminine forms.
    ════════════════════════════════════════════════════════════════ */
 
@@ -32,9 +32,9 @@ const UNITS = [
     ["Я теб'я не понима'ю.", "I don't understand you."],
     ["Я п'онял!", "I got it! (said by a guy)"],
   ],
-  jenny: [["П'онял?", "Got it? (Jenny asking you)"], ["Поняла'.", "Got it. (Jenny about herself)"]],
+  jenny: [["П'онял?", "Got it? (Женя asking you)"], ["Поняла'.", "Got it. (Женя about herself)"]],
   tip: "«Не» always goes straight in front of the word it makes negative: я НЕ понимаю. And notice «я тебя не понимаю» — Russian is happy to put «тебя» (you) before the verb.",
-  mission: "Next time Jenny says something you don't catch, say «Я не понимаю» instead of English. Do it at least twice today.",
+  mission: "Next time Женя says something you don't catch, say «Я не понимаю» instead of English. Do it at least twice today.",
 },
 { id: 'w2', stage: 0, title: 'I speak a little Russian', ru: 'Я немного говорю по-русски',
   phrases: [
@@ -58,19 +58,19 @@ const UNITS = [
   ],
   jenny: [["Ты молод'ец!", "Well done! / Good job!"]],
   tip: "«По-русски» means 'in Russian' — the same pattern works for any language: по-английски, по-украински.",
-  mission: "Tell Jenny «Я учу русский для тебя» today. Then ask her «Ты говоришь по-украински?»",
+  mission: "Tell Женя «Я учу русский для тебя» today. Then ask her «Ты говоришь по-украински?»",
 },
 { id: 'w3', stage: 0, title: 'Say that again', ru: 'Повтори, пожалуйста',
   phrases: [
     ["Повтор'и, пож'алуйста.", "Say it again, please."],
     ["Медл'еннее, пож'алуйста.", "Slower, please."],
-    ["Что ты сказ'ала?", "What did you say? (to Jenny)"],
+    ["Что ты сказ'ала?", "What did you say? (to Женя)"],
     ["Ещё раз.", "One more time."],
     ["Подожд'и.", "Wait."],
     ["Секу'ндочку.", "One sec."],
   ],
-  tip: "Nobody says the й in «пожалуйста» — it comes out like «пожалуста». And «сказала» ends in -а because Jenny is a girl; to a guy it'd be «сказал».",
-  mission: "Ask Jenny to speak only Russian for 2 minutes. Use «Повтори», «Медленнее» and «Что ты сказала?» to survive.",
+  tip: "Nobody says the й in «пожалуйста» — it comes out like «пожалуста». And «сказала» ends in -а because Женя is a girl; to a guy it'd be «сказал».",
+  mission: "Ask Женя to speak only Russian for 2 minutes. Use «Повтори», «Медленнее» and «Что ты сказала?» to survive.",
 },
 { id: 'w4', stage: 0, title: 'How do you say…?', ru: 'Как сказать…?',
   phrases: [
@@ -86,8 +86,8 @@ const UNITS = [
       ["«homework»", "'homework'"],
     ]},
   ],
-  tip: "This is your most powerful phrase: every time you use it, Jenny hands you a new word. Add the words she gives you in the Phrasebook so they turn into flashcards.",
-  mission: "Use «Как сказать … по-русски?» 3 times with Jenny today and add the 3 words to your Phrasebook.",
+  tip: "This is your most powerful phrase: every time you use it, Женя hands you a new word. Add the words she gives you in the Phrasebook so they turn into flashcards.",
+  mission: "Use «Как сказать … по-русски?» 3 times with Женя today and add the 3 words to your Phrasebook.",
 },
 { id: 'w5', stage: 0, title: 'What is this?', ru: 'Что это?',
   phrases: [
@@ -106,7 +106,7 @@ const UNITS = [
     ]},
   ],
   tip: "Russian has no 'is' in the present: «Это мой телефон» is literally 'This my phone'. Мой is for 'he' words, моя for 'she' words (мама).",
-  mission: "Point at 5 things around Jenny's house or yours and ask «Что это?». Answer one of her questions with «Это…».",
+  mission: "Point at 5 things around Женя's house or yours and ask «Что это?». Answer one of her questions with «Это…».",
 },
 { id: 'w6', stage: 0, title: "I know · maybe · of course", ru: 'Я знаю',
   phrases: [
@@ -120,7 +120,7 @@ const UNITS = [
     ["Не зн'аю, м'ожет быть.", "I don't know, maybe."],
   ],
   tip: "«Конечно» is said «конешно». These little words make up a huge part of real conversations — use them instead of 'yeah' and 'maybe'.",
-  mission: "Answer every yes/no question Jenny asks you today with да / нет / конечно / может быть / не знаю.",
+  mission: "Answer every yes/no question Женя asks you today with да / нет / конечно / может быть / не знаю.",
 },
 
 /* ───────────────────────── STAGE 1 · POWER FRAMES ───────────────────────── */
@@ -149,7 +149,7 @@ const UNITS = [
   ],
   jenny: [["Чег'о ты х'очешь?", "What do you want?"]],
   tip: "Stress jumps around: хоч'у (I want) but х'очешь (you want). «Я хочу есть» is how Russians say 'I'm hungry'.",
-  mission: "Ask Jenny «Ты хочешь…?» three times today (tea, a film, a walk) and answer her in Russian.",
+  mission: "Ask Женя «Ты хочешь…?» three times today (tea, a film, a walk) and answer her in Russian.",
 },
 { id: 's2', stage: 1, title: 'I can / I can\'t', ru: 'Я могу…',
   frames: [
@@ -164,8 +164,8 @@ const UNITS = [
     { ru: "Ты м'ожешь ___?", en: "Can you ___?", slotsFrom: 0 },
   ],
   phrases: [["Я не мог'у сейч'ас.", "I can't right now."]],
-  tip: "Same stress jump as хочу: мог'у → м'ожешь. «Ты можешь…?» is the easy polite way to ask Jenny for anything.",
-  mission: "Ask Jenny for help with something using «Ты можешь помочь?». When she asks you something, answer «Я могу» or «Я не могу сейчас».",
+  tip: "Same stress jump as хочу: мог'у → м'ожешь. «Ты можешь…?» is the easy polite way to ask Женя for anything.",
+  mission: "Ask Женя for help with something using «Ты можешь помочь?». When she asks you something, answer «Я могу» or «Я не могу сейчас».",
 },
 { id: 's3', stage: 1, title: 'I need to…', ru: 'Мне нужно…',
   frames: [
@@ -180,8 +180,8 @@ const UNITS = [
     { ru: "Теб'е н'ужно ___?", en: "Do you need ___?", slotsFrom: 0 },
   ],
   phrases: [["Мне пор'а.", "I've got to go. (It's time for me.)"]],
-  tip: "There's no 'I' here — «мне» means 'to me', so it's literally 'to me it's necessary to go'. Swap мне → тебе to ask Jenny.",
-  mission: "When you leave Jenny's or end a call, say «Мне пора» or «Мне нужно идти».",
+  tip: "There's no 'I' here — «мне» means 'to me', so it's literally 'to me it's necessary to go'. Swap мне → тебе to ask Женя.",
+  mission: "When you leave Женя's or end a call, say «Мне пора» or «Мне нужно идти».",
 },
 { id: 's4', stage: 1, title: "Let's…", ru: 'Давай…',
   frames: [
@@ -196,7 +196,7 @@ const UNITS = [
   ],
   phrases: [["Дав'ай!", "Let's! / OK!"], ["Дав'ай не б'удем.", "Let's not."]],
   tip: "«Давай» is everywhere: 'let's', 'OK', 'come on', even 'bye' at the end of a call.",
-  mission: "Suggest two plans to Jenny with «Давай…». End a call with «Давай, пока!»",
+  mission: "Suggest two plans to Женя with «Давай…». End a call with «Давай, пока!»",
 },
 { id: 's5', stage: 1, title: 'Can I…? / Is it OK…?', ru: 'Можно…?',
   frames: [
@@ -210,7 +210,7 @@ const UNITS = [
     ]},
   ],
   phrases: [["М'ожно?", "May I?"], ["М'ожно, кон'ечно.", "Of course you can."], ["Нельз'я.", "You can't. / Not allowed."]],
-  tip: "«Можно» = it's allowed/possible; «нельзя» = it's not. Super useful with Jenny's parents.",
+  tip: "«Можно» = it's allowed/possible; «нельзя» = it's not. Super useful with Женя's parents.",
   mission: "Use «Можно…?» at least 3 times today — water, a look at something, a question.",
 },
 { id: 's6', stage: 1, title: 'I like / I love', ru: 'Мне нравится…',
@@ -237,7 +237,7 @@ const UNITS = [
     ]},
   ],
   tip: "«Мне нравится» is literally 'it pleases me' — the thing you like is the subject. Use «люблю» for things you really love.",
-  mission: "Compliment Jenny with «Мне нравится…» and ask her opinion of a song with «Тебе нравится эта песня?»",
+  mission: "Compliment Женя with «Мне нравится…» and ask her opinion of a song with «Тебе нравится эта песня?»",
 },
 { id: 's7', stage: 1, title: 'I have / I don\'t have', ru: 'У меня есть…',
   frames: [
@@ -259,22 +259,22 @@ const UNITS = [
     ]},
   ],
   tip: "Russian says 'by me there is' instead of 'I have'. After «нет» the word changes its ending (время → времени) — just learn these as chunks for now.",
-  mission: "Tell Jenny «У меня есть идея!» before suggesting something. Use «У меня нет сил» when you're shattered.",
+  mission: "Tell Женя «У меня есть идея!» before suggesting something. Use «У меня нет сил» when you're shattered.",
 },
 { id: 's8', stage: 1, title: 'I think that…', ru: 'Я думаю, что…',
   frames: [
     { ru: "Я д'умаю, что ___", en: "I think (that) ___", slots: [
-      ["ты права'", "you're right (to Jenny)"],
+      ["ты права'", "you're right (to Женя)"],
       ["э'то хорош'о", "it's good"],
       ["э'то смешн'о", "it's funny"],
       ["б'удет дождь", "it's going to rain"],
-      ["ты уст'ала", "you're tired (to Jenny)"],
+      ["ты уст'ала", "you're tired (to Женя)"],
     ]},
     { ru: "Я зн'аю, что ___", en: "I know (that) ___", slotsFrom: 0 },
   ],
   phrases: [["Я т'оже так д'умаю.", "I think so too."], ["Я так не д'умаю.", "I don't think so."]],
-  tip: "Always put a comma before «что». «Ты права» is for Jenny; for a guy it's «ты прав».",
-  mission: "Agree with Jenny once today using «Я тоже так думаю» and once with «Я думаю, что ты права».",
+  tip: "Always put a comma before «что». «Ты права» is for Женя; for a guy it's «ты прав».",
+  mission: "Agree with Женя once today using «Я тоже так думаю» and once with «Я думаю, что ты права».",
 },
 { id: 's9', stage: 1, title: "How I feel: мне + word", ru: 'Мне холодно',
   frames: [
@@ -292,7 +292,7 @@ const UNITS = [
   ],
   phrases: [["Мне лу'чше.", "I feel better."], ["Мне всё равн'о.", "I don't mind. (careful — can sound like 'I don't care')"]],
   tip: "Russians say 'to me it's cold', not 'I am cold'. «Я холодный» would mean you're a cold person!",
-  mission: "Check in on Jenny with «Тебе холодно?» or «Тебе скучно?» and tell her how you feel with «Мне…».",
+  mission: "Check in on Женя with «Тебе холодно?» or «Тебе скучно?» and tell her how you feel with «Мне…».",
 },
 { id: 's10', stage: 1, title: 'Tired · hungry · ready', ru: 'Я устал',
   frames: [
@@ -304,7 +304,7 @@ const UNITS = [
       ["рад", "glad"],
       ["д'ома", "at home"],
     ]},
-    { ru: "Ты ___?", en: "Are you ___? (to Jenny)", slots: [
+    { ru: "Ты ___?", en: "Are you ___? (to Женя)", slots: [
       ["уст'ала", "tired"],
       ["гол'одная", "hungry"],
       ["гот'ова", "ready"],
@@ -314,8 +314,8 @@ const UNITS = [
     ]},
   ],
   phrases: [["Я так уст'ал.", "I'm so tired."]],
-  tip: "These words change with gender: you say уст'ал, Jenny says уст'ала. When you ask HER, always use the -а form.",
-  mission: "Ask Jenny «Ты устала?» and «Ты голодная?» today, and say «Я готов!» when you're ready to go.",
+  tip: "These words change with gender: you say уст'ал, Женя says уст'ала. When you ask HER, always use the -а form.",
+  mission: "Ask Женя «Ты устала?» and «Ты голодная?» today, and say «Я готов!» when you're ready to go.",
 },
 { id: 's11', stage: 1, title: 'Going places', ru: 'Я иду домой',
   frames: [
@@ -336,7 +336,7 @@ const UNITS = [
   ],
   phrases: [["Ты где?", "Where are you?"], ["Ты куда'?", "Where are you going?"]],
   tip: "Иду = going on foot, еду = going by transport. «Домой» already means 'homewards', so no «в» in front.",
-  mission: "Text Jenny in Russian when you leave somewhere: «Я еду домой» or «Я иду к тебе».",
+  mission: "Text Женя in Russian when you leave somewhere: «Я еду домой» or «Я иду к тебе».",
 },
 { id: 's12', stage: 1, title: 'Where · when · why', ru: 'Где? Когда? Почему?',
   frames: [
@@ -355,7 +355,7 @@ const UNITS = [
   ],
   phrases: [["Почем'у?", "Why?"], ["Потом'у что…", "Because…"], ["Как дел'а?", "How are you?"]],
   tip: "Questions in Russian often keep normal word order — your voice does the work by rising on the important word.",
-  mission: "Ask Jenny 3 real questions today starting with где, когда or почему.",
+  mission: "Ask Женя 3 real questions today starting with где, когда or почему.",
 },
 { id: 's13', stage: 1, title: 'I was / you were', ru: 'Я был дома',
   frames: [
@@ -367,7 +367,7 @@ const UNITS = [
       ["в г'ороде", "in town"],
       ["з'анят", "busy"],
     ]},
-    { ru: "Ты был'а ___?", en: "Were you ___? (to Jenny)", slots: [
+    { ru: "Ты был'а ___?", en: "Were you ___? (to Женя)", slots: [
       ["д'ома", "at home"],
       ["в колл'едже", "at college"],
       ["на раб'оте", "at work"],
@@ -376,9 +376,9 @@ const UNITS = [
       ["занят'а", "busy"],
     ]},
   ],
-  phrases: [["Где ты был'а?", "Where were you? (to Jenny)"]],
+  phrases: [["Где ты был'а?", "Where were you? (to Женя)"]],
   tip: "Past tense of 'to be': он был, она был'а (stress on the end!), они были.",
-  mission: "At the end of the day ask Jenny «Где ты была сегодня?» and tell her one place you were.",
+  mission: "At the end of the day ask Женя «Где ты была сегодня?» and tell her one place you were.",
 },
 { id: 's14', stage: 1, title: 'What I did', ru: 'Я спал',
   frames: [
@@ -391,7 +391,7 @@ const UNITS = [
       ["раб'отал", "worked"],
       ["забы'л", "forgot"],
     ]},
-    { ru: "Ты ___?", en: "Did you ___? (to Jenny)", slots: [
+    { ru: "Ты ___?", en: "Did you ___? (to Женя)", slots: [
       ["спал'а", "sleep"],
       ["'ела", "eat"],
       ["смотр'ела фильм", "watch a film"],
@@ -401,9 +401,9 @@ const UNITS = [
       ["забы'ла", "forget"],
     ]},
   ],
-  phrases: [["Что ты д'елала сег'одня?", "What did you do today? (to Jenny)"], ["Я ничег'о не д'елал.", "I did nothing."]],
-  tip: "Past tense is easy: take the verb, end it in -л for you, -ла for Jenny. Watch the stress: спал → спал'а.",
-  mission: "Tell Jenny 3 things you did today with past-tense verbs. Ask her «Что ты делала сегодня?»",
+  phrases: [["Что ты д'елала сег'одня?", "What did you do today? (to Женя)"], ["Я ничег'о не д'елал.", "I did nothing."]],
+  tip: "Past tense is easy: take the verb, end it in -л for you, -ла for Женя. Watch the stress: спал → спал'а.",
+  mission: "Tell Женя 3 things you did today with past-tense verbs. Ask her «Что ты делала сегодня?»",
 },
 { id: 's15', stage: 1, title: 'I will…', ru: 'Я буду…',
   frames: [
@@ -419,7 +419,7 @@ const UNITS = [
   ],
   phrases: [["Я б'уду ск'учать.", "I'll miss you."], ["Что ты б'удешь?", "What will you have? (food/drink)"]],
   tip: "Future = буду + the basic verb. One frame, hundreds of sentences.",
-  mission: "Tell Jenny your plan for tonight with «Я буду…». Ask her «Ты будешь дома?»",
+  mission: "Tell Женя your plan for tonight with «Я буду…». Ask her «Ты будешь дома?»",
 },
 { id: 's16', stage: 1, title: 'And · but · because', ru: 'Но, потому что',
   frames: [
@@ -438,7 +438,7 @@ const UNITS = [
   ],
   phrases: [["Чай 'или к'офе?", "Tea or coffee?"], ["И ты т'оже.", "You too."]],
   tip: "Joining words let you chain everything you already know into longer sentences. Always a comma before «но» and «потому что».",
-  mission: "Give Jenny a reason for something today using «потому что…».",
+  mission: "Give Женя a reason for something today using «потому что…».",
 },
 { id: 's17', stage: 1, title: 'Time', ru: 'Во сколько?',
   frames: [
@@ -458,7 +458,7 @@ const UNITS = [
   ],
   phrases: [["Ск'олько вр'емени?", "What time is it?"], ["Сейч'ас пять.", "It's five now."]],
   tip: "Casual Russian drops 'o'clock' — «в пять» is enough. «Во сколько» gets the extra -о to make it easier to say.",
-  mission: "Arrange your next meet-up with Jenny in Russian: «Во сколько мы встретимся?» — «В…».",
+  mission: "Arrange your next meet-up with Женя in Russian: «Во сколько мы встретимся?» — «В…».",
 },
 { id: 's18', stage: 1, title: 'Days & plans', ru: 'Завтра я занят',
   frames: [
@@ -472,9 +472,9 @@ const UNITS = [
     ]},
     { ru: "Что ты д'елаешь ___?", en: "What are you doing ___?", slotsFrom: 0 },
   ],
-  phrases: [["Ты своб'одна з'автра?", "Are you free tomorrow? (to Jenny)"]],
+  phrases: [["Ты своб'одна з'автра?", "Are you free tomorrow? (to Женя)"]],
   tip: "Days take «в» and some change ending: суббота → в субботу. Learn them as chunks.",
-  mission: "Ask Jenny «Что ты делаешь в субботу?» and plan something with «Давай…».",
+  mission: "Ask Женя «Что ты делаешь в субботу?» and plan something with «Давай…».",
 },
 { id: 's19', stage: 1, title: 'You & we', ru: 'Ты знаешь? Мы можем',
   frames: [
@@ -494,7 +494,7 @@ const UNITS = [
   ],
   phrases: [["Ты ш'утишь?", "Are you joking?"]],
   tip: "Pattern spotting: the 'you' form almost always ends in -шь, the 'we' form in -м.",
-  mission: "Use «Ты помнишь…?» to bring up a memory with Jenny. Use «Мы опаздываем!» if you're ever late together.",
+  mission: "Use «Ты помнишь…?» to bring up a memory with Женя. Use «Мы опаздываем!» if you're ever late together.",
 },
 { id: 's20', stage: 1, title: 'Sweet things to say', ru: 'Я тебя люблю',
   phrases: [
@@ -507,7 +507,7 @@ const UNITS = [
     ["Целу'ю.", "Kisses."],
   ],
   frames: [
-    { ru: "Ты так'ая ___", en: "You're so ___ (to Jenny)", slots: [
+    { ru: "Ты так'ая ___", en: "You're so ___ (to Женя)", slots: [
       ["крас'ивая", "beautiful"],
       ["у'мная", "clever"],
       ["смешн'ая", "funny"],
@@ -516,7 +516,7 @@ const UNITS = [
     ]},
   ],
   tip: "«Такая» is the 'she' form of 'so'. «Солнышко» (little sun) is one of the most common Russian pet names.",
-  mission: "Send Jenny a good-night message completely in Russian tonight.",
+  mission: "Send Женя a good-night message completely in Russian tonight.",
 },
 { id: 's21', stage: 1, title: 'Food together', ru: 'Давай закажем…',
   frames: [
@@ -534,8 +534,8 @@ const UNITS = [
     ]},
   ],
   phrases: [["Прия'тного аппет'ита!", "Enjoy your meal!"], ["Я сыт.", "I'm full."], ["Оч'ень вк'усно, спас'ибо!", "Really tasty, thank you!"]],
-  tip: "Say «Приятного аппетита!» before anyone eats — Jenny's family will notice.",
-  mission: "Next time you eat with Jenny, say «Приятного аппетита!» and comment on the food with «Это…».",
+  tip: "Say «Приятного аппетита!» before anyone eats — Женя's family will notice.",
+  mission: "Next time you eat with Женя, say «Приятного аппетита!» and comment on the food with «Это…».",
 },
 { id: 's22', stage: 1, title: 'Asking about her day', ru: 'Как прошёл день?',
   frames: [
@@ -548,8 +548,8 @@ const UNITS = [
     ]},
   ],
   phrases: [["Что н'ового?", "What's new?"], ["Расскаж'и!", "Tell me!"], ["Серьёзно?", "Seriously?"], ["Пр'авда?", "Really?"], ["Кл'ассно!", "Cool!"], ["Быв'ает.", "It happens."]],
-  tip: "Half of conversation is reacting. Серьёзно? Правда? Классно! keep Jenny talking even when you only catch half.",
-  mission: "Ask Jenny «Как прошёл день?» and react only in Russian while she tells you.",
+  tip: "Half of conversation is reacting. Серьёзно? Правда? Классно! keep Женя talking even when you only catch half.",
+  mission: "Ask Женя «Как прошёл день?» and react only in Russian while she tells you.",
 },
 { id: 's23', stage: 1, title: 'Opinions', ru: 'Как тебе?',
   frames: [
@@ -567,9 +567,9 @@ const UNITS = [
       ["э'то сл'ожно", "it's difficult"],
     ]},
   ],
-  phrases: [["Я согл'асен.", "I agree."], ["Ты согл'асна?", "Do you agree? (to Jenny)"]],
+  phrases: [["Я согл'асен.", "I agree."], ["Ты согл'асна?", "Do you agree? (to Женя)"]],
   tip: "«Как тебе…?» is the quickest way to ask an opinion — no verb needed.",
-  mission: "Ask Jenny «Как тебе мой русский?» — and be brave about the answer!",
+  mission: "Ask Женя «Как тебе мой русский?» — and be brave about the answer!",
 },
 { id: 's24', stage: 1, title: 'Put it all together', ru: 'Разговор',
   phrases: [
@@ -581,7 +581,7 @@ const UNITS = [
     ["Дав'ай! Во ск'олько?", "Let's! What time?"],
   ],
   tip: "This is a whole conversation made only from Stage 1 frames. You can already do this.",
-  mission: "Have a 5-minute Russian-only conversation with Jenny. Only allowed English word: none. Use «Как сказать…?» for gaps.",
+  mission: "Have a 5-minute Russian-only conversation with Женя. Only allowed English word: none. Use «Как сказать…?» for gaps.",
 },
 { id: 'ny', stage: 1, title: 'New Year special', ru: 'С Новым годом!', bonus: true, from: '12-24', to: '01-08',
   phrases: [
@@ -593,7 +593,7 @@ const UNITS = [
     ["Ёлка", "New Year tree"],
   ],
   tip: "New Year is the big holiday for Russian and Ukrainian speakers — bigger than Christmas. Wishing people «счастья, здоровья» is what everyone says.",
-  mission: "Say «С Новым годом!» to Jenny (and her family!) at midnight, and wish her «счастья, здоровья».",
+  mission: "Say «С Новым годом!» to Женя (and her family!) at midnight, and wish her «счастья, здоровья».",
 },
 
 /* ───────────────────────── STAGE 2 · SOUNDING GROWN-UP ───────────────────────── */
@@ -615,7 +615,7 @@ const UNITS = [
     ]},
   ],
   tip: "Being somewhere = в/на + an ending, usually -е. Колледж → в колледже. Some places use на (на работе, на кухне) — learn them in pairs.",
-  mission: "Text Jenny where you are three times today: «Я в…» / «Я на…».",
+  mission: "Text Женя where you are three times today: «Я в…» / «Я на…».",
 },
 { id: 't2', stage: 2, title: 'Going TO: в + -у', ru: 'Я иду в школу',
   frames: [
@@ -643,12 +643,12 @@ const UNITS = [
       ["п'апой", "dad"],
       ["бр'атом", "my brother"],
       ["друзь'ями", "friends"],
-      ["Дж'енни", "Jenny"],
+      ["Ж'еней", "Женя"],
     ]},
   ],
   phrases: [["С удов'ольствием!", "With pleasure!"], ["Пойдём со мной.", "Come with me."]],
-  tip: "«С» (with) changes endings: мама → с мамой, брат → с братом. Names from other languages like Дженни don't change at all.",
-  mission: "Invite Jenny somewhere with «Пойдём со мной» and answer one of her invitations with «С удовольствием!»",
+  tip: "«С» (with) changes endings: мама → с мамой, брат → с братом, Женя → с Женей.",
+  mission: "Invite Женя somewhere with «Пойдём со мной» and answer one of her invitations with «С удовольствием!»",
 },
 { id: 't4', stage: 2, title: 'For / without', ru: 'Для тебя',
   frames: [
@@ -667,7 +667,7 @@ const UNITS = [
   ],
   phrases: [["Чай без с'ахара, пож'алуйста.", "Tea without sugar, please."]],
   tip: "для (for) and без (without) use the same ending as «у меня нет» (genitive): мама → для мамы.",
-  mission: "Give Jenny something (even a snack) with «Это для тебя».",
+  mission: "Give Женя something (even a snack) with «Это для тебя».",
 },
 { id: 't5', stage: 2, title: 'About: о + -е', ru: 'Я думаю о тебе',
   frames: [
@@ -686,7 +686,7 @@ const UNITS = [
   ],
   phrases: [["Об э'том.", "About this."]],
   tip: "«О» (about) uses the 'location' ending -е: работа → о работе. Before a vowel it becomes «об».",
-  mission: "Send Jenny «Я думаю о тебе» during the day.",
+  mission: "Send Женя «Я думаю о тебе» during the day.",
 },
 { id: 't6', stage: 2, title: 'Me / you: мне, меня, мной', ru: 'Позвони мне',
   frames: [
@@ -719,7 +719,7 @@ const UNITS = [
     { ru: "Ты в'идишь ___?", en: "Can you see ___?", slotsFrom: 0 },
   ],
   tip: "The thing you look for/see takes the 'object' ending: 'she' words switch -а → -у (сумка → сумку). 'He' words like телефон don't change.",
-  mission: "Lose something on purpose and ask Jenny «Ты видишь мой телефон?»",
+  mission: "Lose something on purpose and ask Женя «Ты видишь мой телефон?»",
 },
 { id: 't8', stage: 2, title: 'Plurals & нравятся', ru: 'Мне нравятся…',
   frames: [
@@ -733,7 +733,7 @@ const UNITS = [
   ],
   phrases: [["Каки'е крас'ивые!", "How pretty! (about several things)"]],
   tip: "When you like more than one thing, нравится becomes нравятся. Most plurals end in -ы or -и.",
-  mission: "Compliment something of Jenny's in the plural — her bracelets, her eyes, her songs.",
+  mission: "Compliment something of Женя's in the plural — her bracelets, her eyes, her songs.",
 },
 { id: 't9', stage: 2, title: 'Describing: he/she/it words', ru: 'Интересный фильм',
   frames: [
@@ -751,7 +751,7 @@ const UNITS = [
     ]},
   ],
   tip: "Describing words match the noun: -ый/-ой for 'he' words (фильм), -ая for 'she' words (песня), -ое for 'it' words (кафе).",
-  mission: "Describe the next film or song you share with Jenny in Russian.",
+  mission: "Describe the next film or song you share with Женя in Russian.",
 },
 { id: 't10', stage: 2, title: 'Telling people to do things', ru: 'Подожди!',
   frames: [
@@ -764,8 +764,8 @@ const UNITS = [
     ]},
   ],
   phrases: [["Подожд'ите, пож'алуйста.", "Wait, please. (polite — to her parents)"], ["Скаж'ите, пож'алуйста…", "Excuse me, could you tell me… (polite)"]],
-  tip: "Commands to Jenny end in -и; to adults you should be polite to (her parents, teachers) add -те: подожди → подождите.",
-  mission: "Use one -и command with Jenny and one polite -ите form with an adult this week.",
+  tip: "Commands to Женя end in -и; to adults you should be polite to (her parents, teachers) add -те: подожди → подождите.",
+  mission: "Use one -и command with Женя and one polite -ите form with an adult this week.",
 },
 { id: 't11', stage: 2, title: 'Done vs doing', ru: 'Я сделал',
   frames: [
@@ -779,7 +779,7 @@ const UNITS = [
   ],
   phrases: [["Я д'елал дом'ашку весь в'ечер.", "I was doing homework all evening."], ["Я сд'елал дом'ашку.", "I've done my homework."]],
   tip: "Russian verbs come in pairs: делать (doing, in progress) vs сделать (done, finished). Finished results usually get a prefix like с-, по-, на-.",
-  mission: "Tell Jenny one thing you were doing (делал) and one thing you finished (сделал) today.",
+  mission: "Tell Женя one thing you were doing (делал) and one thing you finished (сделал) today.",
 },
 { id: 't12', stage: 2, title: "I'll do it", ru: 'Я сделаю',
   frames: [
@@ -793,7 +793,7 @@ const UNITS = [
   ],
   phrases: [["Обещ'аю.", "I promise."], ["Я теб'е напиш'у.", "I'll text you."]],
   tip: "The 'finished' verbs make a one-off future on their own: сделаю = I'll get it done. No буду needed.",
-  mission: "Make Jenny a small promise in Russian and keep it: «Я сделаю… Обещаю».",
+  mission: "Make Женя a small promise in Russian and keep it: «Я сделаю… Обещаю».",
 },
 { id: 't13', stage: 2, title: 'If…', ru: 'Если будет время',
   frames: [
@@ -806,7 +806,7 @@ const UNITS = [
     { ru: "'Если ты х'очешь, ___", en: "If you want, ___", slotsFrom: 0 },
   ],
   tip: "«Если» works just like 'if'. Pop a comma after the if-part.",
-  mission: "Make a plan with Jenny using «Если ты хочешь, …».",
+  mission: "Make a plan with Женя using «Если ты хочешь, …».",
 },
 { id: 't14', stage: 2, title: 'I have to / I should', ru: 'Я должен',
   frames: [
@@ -816,15 +816,15 @@ const UNITS = [
       ["раб'отать", "work"],
       ["позвон'ить м'аме", "call mum"],
     ]},
-    { ru: "Ты не должна' ___", en: "You don't have to ___ (to Jenny)", slots: [
+    { ru: "Ты не должна' ___", en: "You don't have to ___ (to Женя)", slots: [
       ["извин'яться", "apologise"],
       ["волнов'аться", "worry"],
       ["ждать", "wait"],
     ]},
   ],
   phrases: [["Не волн'уйся.", "Don't worry."]],
-  tip: "должен (you) / должна (Jenny) = must/have to. Stronger than «мне нужно».",
-  mission: "Reassure Jenny once this week with «Не волнуйся» or «Ты не должна…».",
+  tip: "должен (you) / должна (Женя) = must/have to. Stronger than «мне нужно».",
+  mission: "Reassure Женя once this week with «Не волнуйся» or «Ты не должна…».",
 },
 { id: 't15', stage: 2, title: 'Better · more · faster', ru: 'Лучше',
   frames: [
@@ -838,7 +838,7 @@ const UNITS = [
   ],
   phrases: [["Мой р'усский стал л'учше!", "My Russian has got better!"], ["Говор'и медл'еннее.", "Speak slower."]],
   tip: "Comparisons often end in -ее (тепл'ее, медл'еннее). A few are irregular: лучше, хуже, больше.",
-  mission: "Tell Jenny «Мой русский стал лучше!» — and ask if she agrees: «Ты согласна?»",
+  mission: "Tell Женя «Мой русский стал лучше!» — and ask if she agrees: «Ты согласна?»",
 },
 { id: 't16', stage: 2, title: 'Telling a story', ru: 'Сначала… потом…',
   phrases: [
@@ -850,7 +850,7 @@ const UNITS = [
     ["Коро'че…", "Long story short…"],
   ],
   tip: "Сначала, потом, вдруг, в итоге are the glue of any story. «Короче» is what everyone says before getting to the point.",
-  mission: "Tell Jenny about your day as a story: сначала… потом… в итоге… (30 seconds is enough).",
+  mission: "Tell Женя about your day as a story: сначала… потом… в итоге… (30 seconds is enough).",
 },
 { id: 't17', stage: 2, title: 'Family', ru: 'Мою маму зовут…',
   frames: [
@@ -863,9 +863,9 @@ const UNITS = [
   ],
   phrases: [["Мен'я зов'ут Ари.", "My name is Ari."], ["У мен'я есть мл'адший брат.", "I've got a younger brother."], ["Моя' семь'я", "My family"]],
   tip: "Russian says 'they call me…' (меня зовут). Bonus: all the -у/-его endings here are the 'object' endings you already know.",
-  mission: "Ask Jenny about someone in her family in Russian and listen to the answer without the glasses.",
+  mission: "Ask Женя about someone in her family in Russian and listen to the answer without the glasses.",
 },
-{ id: 't18', stage: 2, title: "Meeting Jenny's parents", ru: 'Очень приятно',
+{ id: 't18', stage: 2, title: "Meeting Женя's parents", ru: 'Очень приятно',
   phrases: [
     ["Здр'авствуйте!", "Hello! (polite)"],
     ["'Очень прия'тно.", "Nice to meet you."],
@@ -875,7 +875,7 @@ const UNITS = [
     ["До св'идания!", "Goodbye! (polite)"],
   ],
   tip: "With her parents use «вы» (polite you) and «здравствуйте», never «привет». It shows respect and they will notice.",
-  mission: "Use three of these with Jenny's parents next time you see them. Practise the pronunciation of «здравствуйте» first (the first в is silent).",
+  mission: "Use three of these with Женя's parents next time you see them. Practise the pronunciation of «здравствуйте» first (the first в is silent).",
 },
 { id: 't19', stage: 2, title: 'Texting like a native', ru: 'Спс, норм, щас',
   phrases: [
@@ -887,8 +887,8 @@ const UNITS = [
     ["ну да", "well, yeah"],
     ["ахах", "haha"],
   ],
-  tip: "This is how people actually text. Using a couple will make Jenny laugh (in a good way).",
-  mission: "Have a full text conversation with Jenny in Russian today, slang allowed.",
+  tip: "This is how people actually text. Using a couple will make Женя laugh (in a good way).",
+  mission: "Have a full text conversation with Женя in Russian today, slang allowed.",
 },
 { id: 't20', stage: 2, title: 'Stage 2 conversation', ru: 'Разговор 2',
   phrases: [
@@ -899,7 +899,7 @@ const UNITS = [
     ["Снач'ала поед'им, а пот'ом погул'яем.", "First let's eat, and then go for a walk."],
   ],
   tip: "Everything here is built from Stage 2 frames. Compare it to the Stage 1 conversation — that's how far you've come.",
-  mission: "10-minute Russian-only conversation with Jenny. Record 1 minute of it (with her OK) to listen back to later.",
+  mission: "10-minute Russian-only conversation with Женя. Record 1 minute of it (with her OK) to listen back to later.",
 },
 
 /* ───────────────────────── STAGE 3 · REAL CONVERSATION ───────────────────────── */
@@ -911,9 +911,9 @@ const UNITS = [
     ["В'ечером я отдых'ал.", "In the evening I relaxed."],
   ],
   listen: "Easy Russian: any street interview about daily routine. Russian subtitles on.",
-  write: "Write 5 sentences about your day and send them to Jenny to check.",
+  write: "Write 5 sentences about your day and send them to Женя to check.",
   tip: "Time words: утром (in the morning), днём (in the afternoon), вечером (in the evening), ночью (at night).",
-  mission: "Send Jenny a 1-minute voice note about your day in Russian.",
+  mission: "Send Женя a 1-minute voice note about your day in Russian.",
 },
 { id: 'c2', stage: 3, title: 'College & the future', ru: 'Учёба и планы',
   phrases: [
@@ -925,14 +925,14 @@ const UNITS = [
   listen: "Easy Russian: students talking about university.",
   write: "Write 5 sentences about your plans for next year.",
   tip: "«Стать» (to become) takes the 'with' ending: программист → программистом.",
-  mission: "Explain your uni plans to Jenny in Russian.",
+  mission: "Explain your uni plans to Женя in Russian.",
 },
 { id: 'c3', stage: 3, title: 'Films, games & music', ru: 'Фильмы и игры',
   phrases: [
     ["Мой люб'имый фильм…", "My favourite film is…"],
     ["Я игр'аю в 'игры к'аждый день.", "I play games every day."],
     ["Э'та игр'а про г'онки.", "This game is about racing."],
-    ["Ты уж'е смотр'ела…?", "Have you already watched…? (to Jenny)"],
+    ["Ты уж'е смотр'ела…?", "Have you already watched…? (to Женя)"],
   ],
   listen: "Watch an episode of «Смешарики» with Russian subtitles.",
   write: "Describe your favourite game in 5 sentences.",
@@ -949,7 +949,7 @@ const UNITS = [
   listen: "Find a short Russian recipe video and follow along.",
   write: "Write a shopping list and 3 sentences about your favourite food.",
   tip: "«Уметь» = to know how to (a skill). «Мочь» = to be able to right now.",
-  mission: "Cook something simple with Jenny, speaking Russian the whole time.",
+  mission: "Cook something simple with Женя, speaking Russian the whole time.",
 },
 { id: 'c5', stage: 3, title: 'When things go wrong', ru: 'Прости',
   phrases: [
@@ -975,9 +975,9 @@ const UNITS = [
   ],
   phrases: [["Я заболе'л.", "I'm ill. (I've caught something.)"], ["Выздор'авливай!", "Get well soon!"]],
   listen: "RussianPod101 or Easy Russian episode about going to the doctor.",
-  write: "Write a message to Jenny saying you're ill and can't come.",
+  write: "Write a message to Женя saying you're ill and can't come.",
   tip: "Russian says 'by me hurts the head' — same 'у меня' pattern as having things.",
-  mission: "Next time Jenny is unwell, text her «Выздоравливай!»",
+  mission: "Next time Женя is unwell, text her «Выздоравливай!»",
 },
 { id: 'c7', stage: 3, title: 'Travel & trips', ru: 'Поездка',
   phrases: [
@@ -987,9 +987,9 @@ const UNITS = [
     ["Я никогд'а не был в…", "I've never been to…"],
   ],
   listen: "Easy Russian travel episode.",
-  write: "Plan an imaginary trip with Jenny in 6 sentences.",
+  write: "Plan an imaginary trip with Женя in 6 sentences.",
   tip: "Поехать = to set off somewhere by transport. Пойти = on foot.",
-  mission: "Plan a day out with Jenny entirely in Russian.",
+  mission: "Plan a day out with Женя entirely in Russian.",
 },
 { id: 'c8', stage: 3, title: 'Childhood memories', ru: 'Когда я был маленьким',
   phrases: [
@@ -1001,7 +1001,7 @@ const UNITS = [
   listen: "A Masha and the Bear (Маша и Медведь) episode in Russian.",
   write: "Write 5 sentences about when you were little.",
   tip: "Past tense of ongoing habits uses the 'in progress' verb: я часто играл.",
-  mission: "Ask Jenny to tell you about her childhood in Russian. Listen without glasses, ask questions.",
+  mission: "Ask Женя to tell you about her childhood in Russian. Listen without glasses, ask questions.",
 },
 { id: 'c9', stage: 3, title: 'Feelings, properly', ru: 'Я чувствую…',
   phrases: [
@@ -1010,10 +1010,10 @@ const UNITS = [
     ["Я волн'уюсь.", "I'm nervous / worried."],
     ["Я так сч'астлив с тоб'ой.", "I'm so happy with you."],
   ],
-  listen: "A Russian song Jenny likes — read the lyrics while listening.",
-  write: "Write Jenny a short letter (5–8 sentences) in Russian.",
+  listen: "A Russian song Женя likes — read the lyrics while listening.",
+  write: "Write Женя a short letter (5–8 sentences) in Russian.",
   tip: "«Чувствую себя» + how: хорошо, плохо, лучше.",
-  mission: "Give Jenny the letter you wrote.",
+  mission: "Give Женя the letter you wrote.",
 },
 { id: 'c10', stage: 3, title: 'Shopping & money', ru: 'Сколько стоит?',
   phrases: [
@@ -1025,7 +1025,7 @@ const UNITS = [
   listen: "Easy Russian: prices / shopping episode.",
   write: "Write a dialogue between you and a shop assistant.",
   tip: "Numbers above 10 are worth learning now: 20 двадцать, 50 пятьдесят, 100 сто.",
-  mission: "Go shopping with Jenny and comment on prices only in Russian.",
+  mission: "Go shopping with Женя and comment on prices only in Russian.",
 },
 { id: 'c11', stage: 3, title: 'Culture & traditions', ru: 'Традиции',
   phrases: [
@@ -1034,10 +1034,10 @@ const UNITS = [
     ["По чем'у ты ск'учаешь б'ольше всег'о?", "What do you miss most?"],
     ["Мне интер'есно.", "I'm interested."],
   ],
-  listen: "Watch a short Russian-language video about a tradition Jenny picks.",
-  write: "Write 5 questions you want to ask Jenny about her home.",
+  listen: "Watch a short Russian-language video about a tradition Женя picks.",
+  write: "Write 5 questions you want to ask Женя about her home.",
   tip: "Listening to her answers properly is the whole point of learning this.",
-  mission: "Ask Jenny your 5 questions and talk for 15 minutes in Russian.",
+  mission: "Ask Женя your 5 questions and talk for 15 minutes in Russian.",
 },
 { id: 'c12', stage: 3, title: 'Two-year milestone', ru: 'Два года',
   phrases: [
@@ -1046,9 +1046,9 @@ const UNITS = [
     ["Я теб'я оч'ень любл'ю.", "I love you very much."],
   ],
   listen: "Rewatch an episode you watched in Stage 1 — notice how much more you get.",
-  write: "Write Jenny an anniversary message in Russian.",
+  write: "Write Женя an anniversary message in Russian.",
   tip: "You made it. Keep going: films without subtitles, books, and as much talking as possible.",
-  mission: "Have a 30-minute Russian-only evening with Jenny.",
+  mission: "Have a 30-minute Russian-only evening with Женя.",
 },
 ];
 
@@ -1057,7 +1057,7 @@ const LISTENING = {
   0: "Watch 5–10 min of «Маша и Медведь» or «Смешарики». Don't translate — just enjoy the sounds.",
   1: "Watch one Easy Russian video with Russian + English subtitles, then again with Russian only. Note 3 words.",
   2: "Watch 15 min of «Смешарики» or Easy Russian with Russian subtitles only. Pause when lost.",
-  3: "Watch 20–30 min of a Russian show (e.g. «Кухня») with Russian subtitles. Tell Jenny what happened.",
+  3: "Watch 20–30 min of a Russian show (e.g. «Кухня») with Russian subtitles. Tell Женя what happened.",
 };
 const CHAT_MINUTES = { 0: 5, 1: 10, 2: 20, 3: 30 };
 

@@ -1,5 +1,5 @@
 /* ════════════════════════════════════════════════════════════════
-   Russian for Jenny — notification helper (Cloudflare Worker)
+   Русский с Женей — notification helper (Cloudflare Worker)
 
    • Phones register their push subscription here (POST /subscribe).
    • The app asks it to notify the other person (POST /notify).
@@ -176,6 +176,13 @@ async function handle(req, env) {
   if (req.method === 'OPTIONS') return new Response(null, { headers: CORS });
   if (url.pathname === '/' || url.pathname === '/health') return json({ ok: true, app: 'russian-for-jenny-push' });
   if (url.pathname === '/vapid') return json({ key: (await getVapid(env)).publicKey });
+  if (url.pathname === '/translate') {   // Russian → English for phrases Женя sends without the English
+    const q = (url.searchParams.get('q') || '').slice(0, 300); if (!q.trim()) return json({ en: '' });
+    try {
+      const r = await fetch('https://translate.googleapis.com/translate_a/single?client=gtx&sl=ru&tl=en&dt=t&q=' + encodeURIComponent(q));
+      const j = await r.json(); return json({ en: ((j[0] || []).map(x => x[0]).join('') || '').trim() });
+    } catch (e) { return json({ en: '' }); }
+  }
   if (req.method !== 'POST') return json({ error: 'not found' }, 404);
   let body; try { body = await req.json(); } catch (e) { return json({ error: 'bad json' }, 400); }
   const { space, role } = body;

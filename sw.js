@@ -1,7 +1,7 @@
-/* Russian for Jenny — service worker. Bump VERSION on every release. */
-const VERSION = 'ru-v6.2.0';
+/* Русский с Женей — service worker. Bump VERSION on every release. */
+const VERSION = 'ru-v6.2.1';
 const SHELL = [
-  './', './index.html', './app.css?v=6.2.0', './app.js?v=6.2.0', './player.js?v=6.2.0', './curriculum.js?v=6.2.0', './i18n.js?v=6.2.0', './tour.js?v=6.2.0',
+  './', './index.html', './app.css?v=6.2.1', './app.js?v=6.2.1', './player.js?v=6.2.1', './curriculum.js?v=6.2.1', './i18n.js?v=6.2.1', './tour.js?v=6.2.1',
   './vendor/firebase-app-compat.js', './vendor/firebase-database-compat.js', './vendor/ts-fsrs.umd.js',
   './manifest.json', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png', './icons/maskable-512.png', './icons/badge-96.png'
 ];
@@ -32,7 +32,7 @@ self.addEventListener('fetch', e => {
 self.addEventListener('push', e => {
   let d = {};
   try { d = e.data ? e.data.json() : {}; } catch (err) { d = { body: e.data ? e.data.text() : '' }; }
-  e.waitUntil(self.registration.showNotification(d.title || 'Russian for Jenny', {
+  e.waitUntil(self.registration.showNotification(d.title || 'Русский с Женей', {
     body: d.body || '', icon: 'icons/icon-192.png', badge: 'icons/badge-96.png', tag: d.tag || undefined, renotify: !!d.tag,
     data: { url: d.url || './' }
   }));

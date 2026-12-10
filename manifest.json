@@ -1,7 +1,7 @@
 {
-  "name": "Russian for Jenny",
+  "name": "Русский с Женей",
   "short_name": "Русский",
-  "description": "Ari's Russian: sentence frames, flashcards, and Jenny mode",
+  "description": "Ari's Russian: sentence frames, flashcards, and Женя mode",
   "id": "./",
   "start_url": "./index.html",
   "scope": "./",
