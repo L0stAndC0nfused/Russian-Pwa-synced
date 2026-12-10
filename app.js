@@ -4,7 +4,7 @@
 (function () {
 'use strict';
 const App = window.App = window.App || {};
-const VERSION = '6.2.1';
+const VERSION = '6.2.2';
 const FULL_START = '2026-12-19';          // proper plan starts after mocks
 const WARMUP_START = '2026-12-09';
 const LS_KEY = 'ru6';
@@ -225,7 +225,7 @@ async function playData(data) {
   if (currentAudio) { try { currentAudio.pause(); } catch (e) {} }
   currentAudio = new Audio(data); await currentAudio.play();
 }
-/* Play the best audio for an item: Женя's voice → Ari's voice → text-to-speech */
+/* Play the best audio for an item: Jenny's voice → Ari's voice → text-to-speech */
 async function say(itemId, text, opts = {}) {
   const info = itemId ? recInfo(itemId) : {};
   const order = opts.who ? [opts.who] : ['jenny', 'ari'];
@@ -246,7 +246,7 @@ async function saveRecording(itemId, who, dataUrl, mime) {
 }
 Object.assign(App, { say, saveRecording, recInfo, playData, getRecording });
 
-/* ═════════════════ ITEMS (curriculum + custom + Женя) ═════════════════ */
+/* ═════════════════ ITEMS (curriculum + custom + Jenny) ═════════════════ */
 function getItem(id) {
   if (ITEM_BY_ID[id]) return ITEM_BY_ID[id];
   if (id.startsWith('c_')) { const c = S.custom[id.slice(2)]; if (c) return { id, kind: 'custom', ru: c.ru, en: c.en, by: c.by }; }
@@ -321,13 +321,13 @@ function tLearn(u, opts = {}) {
   return { id: 'learn_' + u, type: 'learn', unit: u, icon: U.bonus ? '🎄' : '📘', name: (U.bonus ? 'Bonus: ' : 'Lesson: ') + U.title, ru: U.ru,
     desc: U.stage === 0 ? 'Short warm-up lesson — listen, repeat, build.' : 'Learn the frame, build sentences, say them out loud.', min: opts.min || (U.stage === 0 ? 6 : 10) };
 }
-function tMission(u) { const U = UNIT_BY_ID[u]; return { id: 'mission_' + u, type: 'tick', unit: u, icon: '💜', name: 'Mission with Женя', desc: U.mission, min: 5 }; }
+function tMission(u) { const U = UNIT_BY_ID[u]; return { id: 'mission_' + u, type: 'tick', unit: u, icon: '💜', name: 'Mission with Jenny', desc: U.mission, min: 5 }; }
 function tPractise(u) { const U = UNIT_BY_ID[u]; return { id: 'practise_' + u, type: 'practise', unit: u, icon: '🔁', name: 'Practise: ' + U.title, ru: U.ru, desc: 'Build, listen and speak — mixed with older stuff.', min: 10 }; }
 function tWrite(u) {
   const U = UNIT_BY_ID[u];
   const f = (U.frames || [])[0];
-  const prompt = U.write || (f ? `Write 3 of your own sentences with «${plain(f.ru)}» and send them to Женя to check.` : 'Write 3 sentences using today’s phrases and send them to Женя to check.');
-  return { id: 'write_' + u, type: 'write', unit: u, icon: '✍️', name: 'Write it for Женя', desc: prompt, min: 5 };
+  const prompt = U.write || (f ? `Write 3 of your own sentences with «${plain(f.ru)}» and send them to Jenny to check.` : 'Write 3 sentences using today’s phrases and send them to Jenny to check.');
+  return { id: 'write_' + u, type: 'write', unit: u, icon: '✍️', name: 'Write it for Jenny', desc: prompt, min: 5 };
 }
 function tCards(min = 8, desc = 'Everything that’s due today. Say each one out loud.') { return { id: 'cards', type: 'cards', icon: '🃏', name: 'Flashcards', desc, min }; }
 function planFor(ds, ctx) {
@@ -337,7 +337,7 @@ function planFor(ds, ctx) {
   if (busyOn(ds)) return [tCards(8, 'Busy mode — just keep your cards ticking over. That’s a full day.')];
   if (ds < FULL_START) {
     if (ctx.next && unitStage(ctx.next) === 0) { t.push(tLearn(ctx.next)); t.push(tCards(4, 'Today’s new phrases plus anything due. Say each one out loud.')); t.push(tMission(ctx.next)); }
-    else { t.push(tCards(6)); t.push({ id: 'lifelines', type: 'tick', icon: '🛟', name: 'Use your lifelines', desc: 'Use at least 3 lifeline phrases with Женя today (не понимаю, повтори, как сказать…?).', min: 5 }); }
+    else { t.push(tCards(6)); t.push({ id: 'lifelines', type: 'tick', icon: '🛟', name: 'Use your lifelines', desc: 'Use at least 3 lifeline phrases with Jenny today (не понимаю, повтори, как сказать…?).', min: 5 }); }
   } else {
     t.push(tCards());
     const learnDay = () => { if (ctx.next) { t.push(tLearn(ctx.next)); t.push(tMission(ctx.next)); } else t.push(tListen(stage)); };
@@ -347,8 +347,8 @@ function planFor(ds, ctx) {
       case 5: t.push({ id: 'review', type: 'review', icon: '🧩', name: 'Weekly mix-up', desc: 'A quick quiz mixing everything you’ve learned so far.', min: 8 });
               t.push({ id: 'listen', type: 'tick', icon: '🎧', name: 'Quick listen', desc: LISTENING[Math.min(stage, 3)], min: 10, timer: 600 }); break;
       case 6: { const m = CHAT_MINUTES[Math.min(stage, 3)];
-              t.push({ id: 'chat', type: 'tick', icon: '🗣️', name: `Russian-only chat (${m} min)`, desc: 'Only Russian with Женя. Lifelines allowed: «Как сказать…?», «Повтори», «Медленнее».', min: m, timer: m * 60 });
-              t.push({ id: 'askchallenge', type: 'tick', icon: '🎯', name: 'Get a challenge from Женя', desc: 'Ask Женя to send you a challenge in the app (Женя mode → Send).', min: 2 }); break; }
+              t.push({ id: 'chat', type: 'tick', icon: '🗣️', name: `Russian-only chat (${m} min)`, desc: 'Only Russian with Jenny. Lifelines allowed: «Как сказать…?», «Повтори», «Медленнее».', min: m, timer: m * 60 });
+              t.push({ id: 'askchallenge', type: 'tick', icon: '🎯', name: 'Get a challenge from Jenny', desc: 'Ask Jenny to send you a challenge in the app (Jenny mode → Send).', min: 2 }); break; }
       case 0: t.push(tListen(stage)); if (ctx.toPractise) t.push(Object.assign(tPractise(ctx.toPractise), { optional: true, name: 'Catch-up (optional): ' + UNIT_BY_ID[ctx.toPractise].title })); break;
     }
   }
@@ -362,7 +362,7 @@ function planFor(ds, ctx) {
 function tListen(stage) { return { id: 'listen', type: 'tick', icon: '🎧', name: 'Listening', desc: LISTENING[Math.min(stage, 3)], min: 15, timer: 900 }; }
 function challengeTasks(ds) {
   return Object.entries(S.inbox).filter(([, m]) => m.type === 'challenge' && (m.day === ds || (!m.done && ds === todayDS() && (m.day || '') <= ds)))
-    .map(([id, m]) => ({ id: 'ch_' + id, type: 'challenge', msg: id, icon: '🎯', name: 'Женя’s challenge', desc: m.text, min: 5, jenny: true, optional: true }));
+    .map(([id, m]) => ({ id: 'ch_' + id, type: 'challenge', msg: id, icon: '🎯', name: 'Jenny’s challenge', desc: m.text, min: 5, jenny: true, optional: true }));
 }
 let frozenFor = null;
 /* Today's plan is frozen once real data has loaded, so finishing a lesson doesn't change the list. */
@@ -434,7 +434,7 @@ function dayStatus(ds) {
   if (d.mark) return 'partial';
   return null;
 }
-/* keep days/<today>/full in step so other days + Женя's phone see it */
+/* keep days/<today>/full in step so other days + Jenny's phone see it */
 function syncTodayStatus() {
   if (local.role !== 'ari') return;
   const ds = todayDS();
@@ -506,8 +506,8 @@ function renderOnboarding() {
     v.innerHTML = `<div class="onboard">
       <div class="big-ru gold">Привет! 👋</div>
       <div class="step-text" style="margin-top:8px">This is Ari's Russian app — rebuilt. Who's using this phone?</div>
-      <div class="who"><button onclick="App.setRole('ari')"><span>🙋‍♂️</span>Ari</button><button onclick="App.setRole('jenny')"><span>🙋‍♀️</span>Женя</button></div>
-      <div class="step-text small" style="margin-top:22px">Женя gets her own mode: send Ari phrases and challenges, check his writing, record her voice for his flashcards and see how he's doing.</div>
+      <div class="who"><button onclick="App.setRole('ari')"><span>🙋‍♂️</span>Ari</button><button onclick="App.setRole('jenny')"><span>🙋‍♀️</span>Jenny</button></div>
+      <div class="step-text small" style="margin-top:22px">Jenny gets her own mode: send Ari phrases and challenges, check his writing, record her voice for his flashcards and see how he's doing.</div>
     </div>`;
     return;
   }
@@ -515,7 +515,7 @@ function renderOnboarding() {
   if (local.role === 'ari') {
     v.innerHTML = `<div class="onboard">
       <div class="step-title">Set up syncing</div>
-      <div class="step-text">Your phone and Женя's share a private space. Start a new one (you can invite Женя next), or type a code you already have.</div>
+      <div class="step-text">Your phone and Jenny's share a private space. Start a new one (you can invite Jenny next), or type a code you already have.</div>
       <button class="btn" style="margin-top:20px" onclick="App.createSpace()">✨ Start fresh</button>
       <div class="sec-label">Already have a code?</div>
       <button class="btn ghost" onclick="App.pasteInvite()">📋 Paste my link</button>
@@ -525,7 +525,7 @@ function renderOnboarding() {
   } else {
     v.innerHTML = `<div class="onboard">
       <div class="step-title">Привет, Женя! 💜</div>
-      <div class="step-text">Ask Ari to send you the invite link from his app (Settings → Invite Женя) and open it on this phone. Or paste the code here:</div>
+      <div class="step-text">Ask Ari to send you the invite link from his app (Settings → Invite Jenny) and open it on this phone. Or paste the code here:</div>
       <button class="btn purple" style="margin-top:16px" onclick="App.pasteInvite()">📋 Paste invite link</button>
       <div class="small muted" style="margin:14px 0 8px">…or type the code:</div>
       <div class="row"><input class="input grow" id="join-code" placeholder="ru-xxxxxxxxxxxxxxxx" autocapitalize="off" autocomplete="off"><button class="btn small purple" onclick="App.joinSpace()">Join</button></div>
@@ -606,13 +606,13 @@ VIEWS.today = function () {
     <button class="btn small" style="margin-top:10px;width:100%" onclick="App.copyMoveLink()">📋 Copy my link for Chrome</button></div>`;
   if (warm) h += `<div class="card small muted" style="margin-top:12px">Mocks mode until 18 Dec: 5–10 minutes a day. The full plan starts on <b style="color:var(--text)">Saturday 19 December</b>.</div>`;
   if (busyOn(ds)) h += `<div class="card busy-banner small" style="margin-top:12px">🧘 Busy mode is on until ${fmtDate(S.settings.busyUntil)}. Only flashcards today. <a style="color:var(--blue)" onclick="App.setBusy(null)">Turn off</a></div>`;
-  // Женя inbox
+  // Jenny inbox
   unseenInbox().forEach(([id, m]) => {
-    h += `<div class="card inbox-card tap" onclick="App.openInbox('${id}')"><div class="row"><span class="jenny-badge">ЖЕНЯ</span><span class="small muted">${m.type === 'phrase' ? 'sent you a phrase' : 'sent you a message'}</span></div>
+    h += `<div class="card inbox-card tap" onclick="App.openInbox('${id}')"><div class="row"><span class="jenny-badge">JENNY</span><span class="small muted">${m.type === 'phrase' ? 'sent you a phrase' : 'sent you a message'}</span></div>
       <div class="phrase-ru" style="margin-top:8px">${m.type === 'phrase' ? R(m.ru) : esc(m.text)}</div>${m.en ? `<div class="phrase-en">${esc(m.en)}</div>` : ''}</div>`;
   });
   unseenReviews().forEach(([id, w]) => {
-    h += `<div class="card inbox-card tap" onclick="App.openReview('${id}')"><div class="row"><span class="jenny-badge">ЖЕНЯ</span><span class="small muted">checked your writing ${w.review.verdict === 'ok' ? '✅' : '✏️'}</span></div>
+    h += `<div class="card inbox-card tap" onclick="App.openReview('${id}')"><div class="row"><span class="jenny-badge">JENNY</span><span class="small muted">checked your writing ${w.review.verdict === 'ok' ? '✅' : '✏️'}</span></div>
       <div class="phrase-en" style="margin-top:6px">Tap to see what she said</div></div>`;
   });
   h += `<div class="card" style="margin-top:12px"><div class="today-ring">${ringSVG(pct, 56)}<div class="grow"><div style="font-weight:700">${doneN} of ${req.length} done</div>
@@ -635,7 +635,7 @@ function taskHTML(ds, t, i, interactive) {
   const sub = t.type === 'cards' && due !== null ? (due ? `${due} due now` : 'Nothing due 🎉') : t.min ? `⏱ ${t.min} min` : '';
   return `<div class="task${done ? ' done' : ''}" style="animation-delay:${i * 40}ms" onclick="App.taskTap('${ds}','${t.id}')">
     <div class="task-check" onclick="event.stopPropagation();App.taskTick('${ds}','${t.id}')">${done ? '✓' : ''}</div>
-    <div class="grow"><div class="task-name">${t.jenny ? '<span class="jenny-badge">ЖЕНЯ</span> ' : ''}${esc(t.name)}</div>${t.ru ? `<div class="small" style="color:var(--gold);margin-top:2px">${R(t.ru)}</div>` : ''}
+    <div class="grow"><div class="task-name">${t.jenny ? '<span class="jenny-badge">JENNY</span> ' : ''}${esc(t.name)}</div>${t.ru ? `<div class="small" style="color:var(--gold);margin-top:2px">${R(t.ru)}</div>` : ''}
     <div class="task-desc">${t.type === 'write' || t.type === 'tick' || t.type === 'challenge' ? linkifyRu(t.desc) : esc(t.desc)}</div>
     <div class="task-meta">${sub}${t.optional ? ' · optional' : ''}</div></div>
     ${actionable && !done ? '<div class="task-go">›</div>' : t.timer && !done ? `<button class="btn small ghost" style="align-self:center" onclick="event.stopPropagation();App.openTimer('${esc(t.name)}',${t.timer})">▶</button>` : ''}
@@ -683,7 +683,7 @@ App.openTaskSheet = function (ds, t) {
   openSheet();
 };
 
-/* ── Женя's inbox items (Ari side) ── */
+/* ── Jenny's inbox items (Ari side) ── */
 App.openInbox = function (id) {
   const m = S.inbox[id]; if (!m) return;
   write('inbox/' + id + '/seen', Date.now());
@@ -691,15 +691,15 @@ App.openInbox = function (id) {
     const n = addCards([{ id: 'i_' + id + '-r', item: 'i_' + id, dir: 'r' }, { id: 'i_' + id + '-p', item: 'i_' + id, dir: 'p' }]);
     Sound.word();
     sheetRenderer = () => {
-      $('sheet-body').innerHTML = `<span class="jenny-badge">ЖЕНЯ</span><div class="big-ru gold" style="margin-top:10px">${R(m.ru)}</div><div class="big-en">${esc(m.en || '')}</div>${m.enAuto ? '<div class="small muted">🤖 auto-translated</div>' : ''}
+      $('sheet-body').innerHTML = `<span class="jenny-badge">JENNY</span><div class="big-ru gold" style="margin-top:10px">${R(m.ru)}</div><div class="big-en">${esc(m.en || '')}</div>${m.enAuto ? '<div class="small muted">🤖 auto-translated</div>' : ''}
       ${m.note ? `<div class="tip-box">${esc(m.note)}</div>` : ''}
-      <button class="btn purple" style="margin-top:18px" onclick="App.say('i_${id}', ${esc(JSON.stringify(m.ru))})">🔊 ${recInfo('i_' + id).jenny ? 'Hear Женя say it' : 'Hear it'}</button>
+      <button class="btn purple" style="margin-top:18px" onclick="App.say('i_${id}', ${esc(JSON.stringify(m.ru))})">🔊 ${recInfo('i_' + id).jenny ? 'Hear Jenny say it' : 'Hear it'}</button>
       <div class="small muted" style="margin-top:12px;text-align:center">${n ? 'Added to your flashcards ✓' : 'Already in your flashcards'}</div>`;
     };
     openSheet();
     if (recInfo('i_' + id).jenny) say('i_' + id, m.ru);
   } else {
-    sheetRenderer = () => { $('sheet-body').innerHTML = `<span class="jenny-badge">ЖЕНЯ</span><div class="phrase-ru" style="margin-top:12px;font-size:22px;line-height:1.4">${esc(m.text)}</div><div class="small muted" style="margin-top:10px">${new Date(m.ts).toLocaleString()}</div>`; };
+    sheetRenderer = () => { $('sheet-body').innerHTML = `<span class="jenny-badge">JENNY</span><div class="phrase-ru" style="margin-top:12px;font-size:22px;line-height:1.4">${esc(m.text)}</div><div class="small muted" style="margin-top:10px">${new Date(m.ts).toLocaleString()}</div>`; };
     openSheet();
   }
 };
@@ -707,9 +707,9 @@ App.openReview = function (id) {
   const w = S.writing[id]; if (!w) return;
   write('writing/' + id + '/reviewSeen', Date.now());
   sheetRenderer = () => {
-    $('sheet-body').innerHTML = `<span class="jenny-badge">ЖЕНЯ</span> <span class="small muted">checked your writing</span>
+    $('sheet-body').innerHTML = `<span class="jenny-badge">JENNY</span> <span class="small muted">checked your writing</span>
       <div class="sec-label">You wrote</div><div class="card" style="white-space:pre-wrap;font-size:16px">${esc(w.text)}</div>
-      ${w.review.verdict === 'ok' ? `<div class="feedback good" style="font-size:16px">✅ Perfect — no mistakes!</div>` : `<div class="sec-label">Женя’s version</div><div class="card" style="white-space:pre-wrap;font-size:16px;border-color:#a78bfa66">${esc(w.review.correction || '')}</div>`}
+      ${w.review.verdict === 'ok' ? `<div class="feedback good" style="font-size:16px">✅ Perfect — no mistakes!</div>` : `<div class="sec-label">Jenny’s version</div><div class="card" style="white-space:pre-wrap;font-size:16px;border-color:#a78bfa66">${esc(w.review.correction || '')}</div>`}
       ${w.review.note ? `<div class="tip-box">💜 ${esc(w.review.note)}</div>` : ''}`;
   };
   openSheet();
@@ -721,12 +721,12 @@ App.openWrite = function (u) {
   Sound.open();
   sheetRenderer = () => {
     const sent = Object.entries(S.writing).filter(([, w]) => w.unit === u).sort((a, b) => b[1].ts - a[1].ts);
-    $('sheet-body').innerHTML = `<div class="sheet-title">✍️ Write it for Женя</div><div class="sheet-sub">${esc(U.title)} · ${R(U.ru)}</div>
+    $('sheet-body').innerHTML = `<div class="sheet-title">✍️ Write it for Jenny</div><div class="sheet-sub">${esc(U.title)} · ${R(U.ru)}</div>
       <div class="tip-box">${linkifyRu(t.desc)}</div>
       ${(U.frames || []).slice(0, 2).map(f => `<div class="frame-box" style="padding:12px;margin:10px 0 0"><div class="frame-ru" style="font-size:20px">${R(f.ru).replace('___', '<span class="frame-gap">…</span>')}</div></div>`).join('')}
       <textarea class="input ru" id="write-box" style="margin-top:14px" placeholder="Пиши здесь… (Russian keyboard: add it in your phone's keyboard settings)"></textarea>
-      <button class="btn purple" style="margin-top:12px" onclick="App.sendWriting('${u}')">💌 Send to Женя</button>
-      ${sent.length ? `<div class="sec-label">Sent before</div>` + sent.map(([id, w]) => `<div class="card small" onclick="${w.review ? `App.openReview('${id}')` : ''}"><div style="white-space:pre-wrap">${esc(w.text)}</div><div class="muted" style="margin-top:6px">${w.review ? (w.review.verdict === 'ok' ? '✅ Женя: perfect' : '✏️ Женя corrected it — tap') : '⏳ Waiting for Женя'}</div></div>`).join('') : ''}`;
+      <button class="btn purple" style="margin-top:12px" onclick="App.sendWriting('${u}')">💌 Send to Jenny</button>
+      ${sent.length ? `<div class="sec-label">Sent before</div>` + sent.map(([id, w]) => `<div class="card small" onclick="${w.review ? `App.openReview('${id}')` : ''}"><div style="white-space:pre-wrap">${esc(w.text)}</div><div class="muted" style="margin-top:6px">${w.review ? (w.review.verdict === 'ok' ? '✅ Jenny: perfect' : '✏️ Jenny corrected it — tap') : '⏳ Waiting for Jenny'}</div></div>`).join('') : ''}`;
   };
   openSheet();
 };
@@ -737,7 +737,7 @@ App.sendWriting = function (u) {
   write('writing/' + id, { text, unit: u, ts: Date.now(), by: 'ari' });
   write(`days/${todayDS()}/tasks/write_${u}`, true);
   App.notify('jenny', 'writing', '✍️ Ari wrote some Russian for you to check', text.slice(0, 120));
-  Sound.complete(); toast('Sent to Женя 💌'); App.closeSheet();
+  Sound.complete(); toast('Sent to Jenny 💌'); App.closeSheet();
 };
 
 /* ═════════════════ CALENDAR ═════════════════ */
@@ -804,7 +804,7 @@ App.openDay = function (ds) {
       <button class="icon-btn" onclick="App.closeSheet()">✕</button></div>`;
     if (st) h += `<div class="pill" style="margin-top:10px;background:${st === 'full' ? '#4ade8022' : '#60a5fa22'};color:${st === 'full' ? 'var(--green)' : 'var(--blue)'}">${st === 'full' ? '✓ Everything done' : '◑ Marked complete'}</div>`;
     h += `<div class="sec-label">Events</div>`;
-    evs.forEach(([id, e]) => h += `<div class="event-item"><div class="event-bullet" style="background:${e.color}"></div><div class="grow">${esc(e.text)}${e.by === 'jenny' ? ' <span class="jenny-badge">ЖЕНЯ</span>' : ''}</div><button class="event-del" onclick="App.delEvent('${ds}','${id}')">✕</button></div>`);
+    evs.forEach(([id, e]) => h += `<div class="event-item"><div class="event-bullet" style="background:${e.color}"></div><div class="grow">${esc(e.text)}${e.by === 'jenny' ? ' <span class="jenny-badge">JENNY</span>' : ''}</div><button class="event-del" onclick="App.delEvent('${ds}','${id}')">✕</button></div>`);
     h += `<div class="row" style="margin-top:10px"><input class="input grow" id="ev-input" placeholder="Add an event or note…" maxlength="100" onkeydown="if(event.key==='Enter')App.addEvent('${ds}')"><button class="btn small purple" onclick="App.addEvent('${ds}')">+</button></div>
       <div class="color-picker" id="cp">${EVENT_COLORS.map(c => `<div class="color-swatch${c === color ? ' selected' : ''}" style="background:${c}" data-c="${c}" onclick="App.pickColor(this)"></div>`).join('')}</div>`;
     if (ds >= WARMUP_START) {
@@ -875,7 +875,7 @@ VIEWS.words = function () {
     <button class="btn small" style="margin-top:10px;width:100%" onclick="App.addCustom()">+ Add (it becomes a flashcard)</button></div>
     <input class="input" id="w-search" placeholder="🔍 Search everything you've learned…" value="${esc(wordSearch)}" oninput="App.wordSearch(this.value)" style="margin-bottom:6px">`;
   const jp = Object.entries(S.inbox).filter(([, m]) => m.type === 'phrase' && match(m.ru, m.en)).sort((a, b) => b[1].ts - a[1].ts);
-  if (jp.length) { h += `<div class="sec-label" style="color:var(--purple)">From Женя</div>`; jp.forEach(([id, m]) => h += wordRow('i_' + id, m.ru, m.en, true)); }
+  if (jp.length) { h += `<div class="sec-label" style="color:var(--purple)">From Jenny</div>`; jp.forEach(([id, m]) => h += wordRow('i_' + id, m.ru, m.en, true)); }
   const cw = Object.entries(S.custom).filter(([, c]) => match(c.ru, c.en)).sort((a, b) => (b[1].ts || 0) - (a[1].ts || 0));
   if (cw.length) { h += `<div class="sec-label">My words</div>`; cw.forEach(([id, c]) => h += wordRow('c_' + id, c.ru, c.en, false, `<button class="event-del" onclick="App.delCustom('${id}')">✕</button>`)); }
   UNITS.filter(u => isLearned(u.id)).slice().reverse().forEach(u => {
@@ -889,7 +889,7 @@ VIEWS.words = function () {
 };
 function wordRow(itemId, ru, en, jenny, extra = '') {
   const ri = recInfo(itemId);
-  return `<div class="word-row"><div class="grow"><div class="word-ru">${R(ru)}${jenny ? ' <span class="jenny-badge">ЖЕНЯ</span>' : ''}</div><div class="word-en">${esc(en)}</div></div>
+  return `<div class="word-row"><div class="grow"><div class="word-ru">${R(ru)}${jenny ? ' <span class="jenny-badge">JENNY</span>' : ''}</div><div class="word-en">${esc(en)}</div></div>
     <button class="audio-btn${ri.jenny ? ' jenny' : ''}" onclick="App.say('${itemId}', ${esc(JSON.stringify(ru))})" title="Play">${ri.jenny ? '💜' : '🔊'}</button>
     ${ri.ari ? `<button class="audio-btn" onclick="App.say('${itemId}','',{who:'ari'})" title="My recording">▶</button>` : ''}
     <button class="audio-btn" id="rec-${fbKey(itemId)}" onclick="App.recordFor('${itemId}','ari',this)" title="Record yourself">🎙</button>${extra}</div>`;
@@ -920,7 +920,7 @@ VIEWS.progress = function () {
       <div class="stat" onclick="App.openSubpage('streak')"><div class="stat-arrow">›</div><div class="stat-val" style="color:var(--gold)">${streak()}</div><div class="stat-label">Day streak 🔥</div></div>
       <div class="stat" onclick="App.openSubpage('lessons')"><div class="stat-arrow">›</div><div class="stat-val" style="color:var(--blue)">${learnedUnits.length}</div><div class="stat-label">Lessons done</div></div>
       <div class="stat" onclick="App.openSubpage('cards')"><div class="stat-arrow">›</div><div class="stat-val" style="color:var(--green)">${phrasesKnown}</div><div class="stat-label">Cards learned</div></div>
-      <div class="stat" onclick="App.openSubpage('jenny')"><div class="stat-arrow">›</div><div class="stat-val" style="color:var(--purple)">${writings}</div><div class="stat-label">Sent to Женя</div></div>
+      <div class="stat" onclick="App.openSubpage('jenny')"><div class="stat-arrow">›</div><div class="stat-val" style="color:var(--purple)">${writings}</div><div class="stat-label">Sent to Jenny</div></div>
     </div><div class="sec-label">Stages</div>`;
   STAGES.forEach(st => {
     const us = UNITS.filter(u => u.stage === st.id && !u.bonus); const d = us.filter(u => isLearned(u.id)).length;
@@ -931,7 +931,7 @@ VIEWS.progress = function () {
 };
 App.openSubpage = function (kind) {
   Sound.open();
-  const titles = { streak: 'Day streak 🔥', lessons: 'Lessons', cards: 'Flashcards', jenny: 'Writing for Женя' };
+  const titles = { streak: 'Day streak 🔥', lessons: 'Lessons', cards: 'Flashcards', jenny: 'Writing for Jenny' };
   $('subpage-title').textContent = titles[kind];
   App.subRenderer = () => {
     let h = '';
@@ -955,7 +955,7 @@ App.openSubpage = function (kind) {
     } else if (kind === 'jenny') {
       const ws = Object.entries(S.writing).sort((a, b) => b[1].ts - a[1].ts);
       ws.forEach(([id, w]) => h += `<div class="card" onclick="${w.review ? `App.openReview('${id}')` : ''}"><div style="white-space:pre-wrap">${esc(w.text)}</div><div class="small muted" style="margin-top:6px">${new Date(w.ts).toLocaleDateString()} · ${w.review ? (w.review.verdict === 'ok' ? '✅ perfect' : '✏️ corrected — tap') : '⏳ waiting'}</div></div>`);
-      if (!ws.length) h = '<div class="muted">Writing tasks you send to Женя show up here with her corrections.</div>';
+      if (!ws.length) h = '<div class="muted">Writing tasks you send to Jenny show up here with her corrections.</div>';
     }
     $('subpage-body').innerHTML = h;
   };
@@ -969,7 +969,7 @@ const STANDALONE = window.navigator.standalone === true || (window.matchMedia &&
 function installCard() {
   if (!IS_IOS || STANDALONE) return '';
   return `<div class="card" style="margin-top:6px;border-color:var(--purple)"><div style="font-weight:700;font-size:16px">📲 Make it an app on your iPhone</div>
-    <div class="small" style="line-height:1.7;margin-top:6px">1. Tap <b>Copy invite</b> below.<br>2. Tap the <b>Share</b> button (square with an arrow — in Chrome it's in the address bar) → <b>Add to Home Screen</b> → <b>Add</b>.<br>3. Open it from your home screen, tap <b>Женя</b> → <b>Paste invite link</b>.</div>
+    <div class="small" style="line-height:1.7;margin-top:6px">1. Tap <b>Copy invite</b> below.<br>2. Tap the <b>Share</b> button (square with an arrow — in Chrome it's in the address bar) → <b>Add to Home Screen</b> → <b>Add</b>.<br>3. Open it from your home screen, tap <b>Jenny</b> → <b>Paste invite link</b>.</div>
     <button class="btn small purple" style="margin-top:10px;width:100%" onclick="App.copyInviteSelf()">📋 Copy invite</button></div>`;
 }
 App.copyInviteSelf = async function () {
@@ -1015,7 +1015,7 @@ App.jennyRecordDraft = async function (btn) {
   const r = await App.recordAudio(btn, 8000); if (r) { draftAudio = r; $('js-play').style.display = ''; btn.textContent = '🎙 Re-record'; }
 };
 App.playDraft = () => draftAudio && playData(draftAudio.data);
-/* Russian → English when Женя leaves the English box empty (two free services, whichever answers) */
+/* Russian → English when Jenny leaves the English box empty (two free services, whichever answers) */
 async function translateRuEn(text) {
   const q = encodeURIComponent(plain(text).trim()); if (!q) return '';
   const tryOne = async (url, pick) => { const c = new AbortController(); const tm = setTimeout(() => c.abort(), 5000);
@@ -1046,7 +1046,7 @@ async function jennySend(type) {
   if (type === 'note') { msg.text = ($('js-msg').value || '').trim(); if (!msg.text) { toast('Write something first'); return; } }
   write('inbox/' + id, msg);
   if (type === 'phrase' && draftAudio) { saveRecording('i_' + id, 'jenny', draftAudio.data, draftAudio.mime); draftAudio = null; }
-  const titles = { phrase: '💜 Женя sent you a phrase', challenge: '🎯 Женя sent you a challenge', note: '💌 A message from Женя' };
+  const titles = { phrase: '💜 Jenny sent you a phrase', challenge: '🎯 Jenny sent you a challenge', note: '💌 A message from Jenny' };
   App.notify('ari', 'inbox', titles[type], type === 'phrase' ? `${plain(msg.ru)}${msg.en ? ' — ' + msg.en : ''}` : msg.text.slice(0, 160));
   Sound.complete(); toast('Sent to Ari 💜'); VIEWS.jsend();
 }
@@ -1073,7 +1073,7 @@ App.review = function (id, verdict) {
   if (verdict === 'fix') { r.correction = ($('fix-' + id).value || '').trim(); const n = ($('note-' + id).value || '').trim(); if (n) r.note = n; }
   else { const n = ($('note-' + id) || {}).value; if (n && n.trim()) r.note = n.trim(); }
   write('writing/' + id + '/review', r); Sound.complete(); toast('Sent back to Ari 💜');
-  App.notify('ari', 'review', '✅ Женя checked your writing', verdict === 'ok' ? 'Perfect — no mistakes! 🎉' : 'She corrected it — tap to see her version.');
+  App.notify('ari', 'review', '✅ Jenny checked your writing', verdict === 'ok' ? 'Perfect — no mistakes! 🎉' : 'She corrected it — tap to see her version.');
 };
 VIEWS.jrecord = function () {
   const units = UNITS.filter(u => isLearned(u.id) || u.id === nextUnit());
@@ -1099,7 +1099,7 @@ const NOTIF_DEFAULTS = {
   jenny: { dayDone: true, writing: true, nudge: false, nudgeTime: '20:00' },
 };
 const NOTIF_LABELS = {
-  ari:   [['inbox', '💜 When Женя sends a phrase, challenge or message'], ['review', '✅ When Женя checks your writing'],
+  ari:   [['inbox', '💜 When Jenny sends a phrase, challenge or message'], ['review', '✅ When Jenny checks your writing'],
           ['reminder', '⏰ Daily reminder if you haven’t done your Russian', 'reminderTime'], ['streak', '🔥 Streak-saver if you still haven’t', 'streakTime']],
   jenny: [['dayDone', '✅ When Ari finishes his Russian for the day'], ['writing', '✍️ When Ari sends writing to check'],
           ['nudge', '💜 Evening nudge if Ari hasn’t practised', 'nudgeTime']],
@@ -1155,7 +1155,7 @@ App.disablePush = async function () {
 };
 App.testPush = async function (other) {
   const role = other ? (local.role === 'jenny' ? 'ari' : 'jenny') : local.role;
-  const name = role === 'jenny' ? 'Женя' : 'Ari';
+  const name = role === 'jenny' ? 'Jenny' : 'Ari';
   try {
     const r = await (await fetch(pushUrl() + '/test', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ space: local.space, role }) })).json();
     if (other) toast(r.sent ? `Test sent to ${name}’s phone ✓` : `${name}’s phone hasn’t turned notifications on yet`, 6000);
@@ -1182,10 +1182,10 @@ function notifSettingsHTML() {
     h += `<div class="small muted">Helper: <span style="color:var(--text)">${esc(url.replace('https://', ''))}</span> <a style="color:var(--blue)" onclick="App.write('settings/pushUrl', null)">change</a></div>`;
     if (IS_IOS_N && !STANDALONE_N) h += `<div class="small" style="margin-top:10px;color:var(--gold)">On iPhone, notifications only work in the installed app — open it from its home-screen icon and turn them on there.</div>`;
     h += on ? `<div class="row" style="margin-top:12px"><div class="grow" style="color:var(--green);font-weight:700">On for this phone ✓</div><button class="btn small ghost" onclick="App.testPush()">Send a test</button></div>
-              <button class="btn small ghost" style="margin-top:8px;width:100%" onclick="App.testPush(true)">📨 Send a test to ${local.role === 'jenny' ? 'Ari' : 'Женя'}’s phone</button>
+              <button class="btn small ghost" style="margin-top:8px;width:100%" onclick="App.testPush(true)">📨 Send a test to ${local.role === 'jenny' ? 'Ari' : 'Jenny'}’s phone</button>
               <button class="btn small ghost" style="margin-top:8px;width:100%" onclick="App.disablePush()">Turn off on this phone</button>`
             : `<button class="btn" style="margin-top:12px" onclick="App.enablePush()">🔔 Turn on notifications on this phone</button>`;
-    h += `<div class="small muted" style="margin:16px 0 4px;font-weight:700;letter-spacing:.06em;text-transform:uppercase">Notify ${local.role === 'jenny' ? 'Женя' : 'me'} about</div>`;
+    h += `<div class="small muted" style="margin:16px 0 4px;font-weight:700;letter-spacing:.06em;text-transform:uppercase">Notify ${local.role === 'jenny' ? 'Jenny' : 'me'} about</div>`;
     NOTIF_LABELS[local.role].forEach(([k, label, tk]) => {
       h += `<div class="row" style="padding:9px 0;border-bottom:1px solid var(--border)"><div class="grow small">${label}</div>
         ${tk ? `<input type="time" class="input" style="width:auto;padding:6px 8px;font-size:13px" value="${p[tk]}" onchange="App.setNotif('${tk}', this.value)">` : ''}
@@ -1227,7 +1227,7 @@ App.openSyncInfo = function () {
       <div class="row" style="margin-top:6px"><div class="grow">Waiting to send</div><b>${p}</b></div>
       <div class="row" style="margin-top:6px"><div class="grow">Connected</div><b>${Sync.connected ? 'yes' : 'no'}</b></div></div>
       ${Sync.error ? `<div class="feedback bad">${esc(Sync.error)}</div><div class="tip-box">Everything you do is still saved on this phone and will sync once the database is unlocked. Ari: see the setup steps Claude gave you (Firebase console → Realtime Database → Rules).</div>` : ''}
-      <div class="small muted" style="margin-top:12px">Your progress saves on this phone first, then syncs to Женя's. Offline is fine — it sends when you're back online.</div>`;
+      <div class="small muted" style="margin-top:12px">Your progress saves on this phone first, then syncs to Jenny's. Offline is fine — it sends when you're back online.</div>`;
   };
   openSheet();
 };
@@ -1238,9 +1238,9 @@ App.openSettings = function () {
     const v = Voice.voice; const busy = S.settings.busyUntil && S.settings.busyUntil >= todayDS();
     $('sheet-body').innerHTML = `<div class="sheet-title">Settings</div>
       <div class="sec-label">This phone</div>
-      <div class="card" id="set-role"><div class="row"><div class="grow">Using as <b>${local.role === 'jenny' ? 'Женя 🙋‍♀️' : 'Ari 🙋‍♂️'}</b></div><button class="btn small ghost" onclick="App.switchRole()">Switch</button></div></div>
-      ${local.role === 'ari' ? `<div class="sec-label">Женя</div><div class="card" id="set-invite"><div class="small muted">Send Женя this link — opening it on her iPhone sets up Женя mode. Then she taps Share → Add to Home Screen.</div>
-        <button class="btn purple" style="margin-top:12px" onclick="App.shareInvite()">💌 Invite Женя</button>
+      <div class="card" id="set-role"><div class="row"><div class="grow">Using as <b>${local.role === 'jenny' ? 'Jenny 🙋‍♀️' : 'Ari 🙋‍♂️'}</b></div><button class="btn small ghost" onclick="App.switchRole()">Switch</button></div></div>
+      ${local.role === 'ari' ? `<div class="sec-label">Jenny</div><div class="card" id="set-invite"><div class="small muted">Send Jenny this link — opening it on her iPhone sets up Jenny mode. Then she taps Share → Add to Home Screen.</div>
+        <button class="btn purple" style="margin-top:12px" onclick="App.shareInvite()">💌 Invite Jenny</button>
         <div class="small muted" style="margin-top:10px">Sync code</div><div class="code">${esc(local.space || '')}</div></div>
       <div class="sec-label">Busy mode</div><div class="card" id="set-busy"><div class="small muted">For exam weeks: days shrink to just flashcards and still count for your streak.</div>
         ${busy ? `<div style="margin-top:10px">On until <b>${fmtDate(S.settings.busyUntil)}</b></div><button class="btn ghost" style="margin-top:10px" onclick="App.setBusy(null)">Turn off</button>` :
@@ -1248,7 +1248,7 @@ App.openSettings = function () {
       ${notifSettingsHTML()}
       <div class="sec-label">Russian voice</div><div class="card" id="set-voice"><div class="small">${v ? `Using <b>${esc(v.name)}</b>` : '<span style="color:var(--gold)">No Russian voice found yet.</span>'}</div>
         <button class="btn ghost" style="margin-top:10px" onclick="App.Voice.speak('Привет! Я говорю по-русски.')">🔊 Test: «Привет! Я говорю по-русски.»</button>
-        <div class="small muted" style="margin-top:10px;line-height:1.55">If it sounds English or silent: <b>Android</b> — Settings → search “Text-to-speech” → Speech Services by Google → Install voice data → Russian. <b>iPhone</b> — Settings → Accessibility → Spoken Content → Voices → Russian → download Milena. Женя's recordings always play instead of the robot when she's recorded one.</div></div>
+        <div class="small muted" style="margin-top:10px;line-height:1.55">If it sounds English or silent: <b>Android</b> — Settings → search “Text-to-speech” → Speech Services by Google → Install voice data → Russian. <b>iPhone</b> — Settings → Accessibility → Spoken Content → Voices → Russian → download Milena. Jenny's recordings always play instead of the robot when she's recorded one.</div></div>
       <div class="sec-label">General</div>
       <div class="card" id="set-tutorial"><div class="row"><div class="grow"><b>App tutorial</b><div class="small muted">A guided tour of every feature, step by step.</div></div></div>
         <button class="btn purple" style="margin-top:10px" onclick="App.startTour()">📖 Start the tutorial</button></div>
@@ -1256,8 +1256,8 @@ App.openSettings = function () {
         <div class="seg" data-notr><button class="btn small ${App.lang() === 'en' ? '' : 'ghost'}" onclick="App.setLang('en')">English</button><button class="btn small ${App.lang() === 'ru' ? '' : 'ghost'}" onclick="App.setLang('ru')">Русский</button></div></div></div>
       <div class="card"><div class="row"><div class="grow">Sounds</div><button class="btn small ghost" onclick="App.toggleSound()">${local.prefs.sound ? 'On' : 'Off'}</button></div></div>
       ${local.role === 'ari' ? `<div class="card"><div class="small muted">Bring over events, custom words and voice recordings from the old app (it runs automatically once; use this if it couldn't the first time).</div><button class="btn ghost" style="margin-top:10px" onclick="App.importOld(false)">Import old data</button></div>
-      <div class="card"><div class="small muted">Wipe lessons, flashcards and day ticks (keeps events, words, recordings and Женя's stuff).</div><button class="btn red" style="margin-top:10px" id="reset-btn" onclick="App.resetProgress(this)">Reset learning progress</button></div>` : ''}
-      <div class="small muted" style="text-align:center;margin-top:16px">Русский с Женей · v${VERSION}</div>`;
+      <div class="card"><div class="small muted">Wipe lessons, flashcards and day ticks (keeps events, words, recordings and Jenny's stuff).</div><button class="btn red" style="margin-top:10px" id="reset-btn" onclick="App.resetProgress(this)">Reset learning progress</button></div>` : ''}
+      <div class="small muted" style="text-align:center;margin-top:16px">Russian for Jenny · v${VERSION}</div>`;
   };
   openSheet();
 };
@@ -1266,13 +1266,13 @@ App.switchRole = function () {
   local.role = local.role === 'jenny' ? 'ari' : 'jenny'; persist(true); App.closeSheet();
   if (App.lang() !== before) { App.write('settings/lang/' + local.role, App.lang()); if (local.prefs.pushOn) subscribeHere(false).catch(() => {}); setTimeout(() => location.reload(), 400); return; }
   boot2();
-  if (local.prefs.pushOn) subscribeHere(false).then(() => toast('Notifications now go to ' + (local.role === 'jenny' ? 'Женя' : 'Ari') + ' on this phone')).catch(() => {});
+  if (local.prefs.pushOn) subscribeHere(false).then(() => toast('Notifications now go to ' + (local.role === 'jenny' ? 'Jenny' : 'Ari') + ' on this phone')).catch(() => {});
 };
 App.shareInvite = async function () {
   const link = location.origin + location.pathname + '#join=' + local.space + '&as=jenny';
   const text = 'Привет! Open this in Safari or Chrome to join my Russian app 💜 ' + link;
-  try { if (navigator.share) { await navigator.share({ title: 'Русский с Женей', text, url: link }); return; } } catch (e) { if (e.name === 'AbortError') return; }
-  try { await navigator.clipboard.writeText(link); toast('Invite link copied — paste it to Женя'); } catch (e) { toast('Copy this: ' + link, 8000); }
+  try { if (navigator.share) { await navigator.share({ title: 'Russian for Jenny', text, url: link }); return; } } catch (e) { if (e.name === 'AbortError') return; }
+  try { await navigator.clipboard.writeText(link); toast('Invite link copied — paste it to Jenny'); } catch (e) { toast('Copy this: ' + link, 8000); }
 };
 App.copyMoveLink = async function () {
   const link = location.origin + location.pathname + '#join=' + local.space;

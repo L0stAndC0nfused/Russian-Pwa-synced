@@ -130,14 +130,14 @@ STEP.intro = (el, st) => {
   el.innerHTML = `<div class="step-kicker" style="color:${stg.color}">${esc(stg.name)}${P.mode === 'practise' ? ' · practice' : ''}</div>
     <div class="step-title">${esc(U.title)}</div><div class="big-ru gold" style="font-size:26px">${R(U.ru)}</div>
     <div class="tip-box">💡 ${esc(stressify(U.tip || ''))}</div>
-    ${P.mode === 'learn' ? `<div class="step-text" style="margin-top:14px">You'll hear it, build it, say it, then take it to Женя. Say <b>everything</b> out loud — that's what makes it stick.</div>` : ''}
+    ${P.mode === 'learn' ? `<div class="step-text" style="margin-top:14px">You'll hear it, build it, say it, then take it to Jenny. Say <b>everything</b> out loud — that's what makes it stick.</div>` : ''}
     <div class="step-spacer"></div><button class="btn" onclick="App.playerNext()">Let's go</button>`;
 };
 STEP.phrases = (el, st) => {
   el.innerHTML = `<div class="step-kicker">Listen & repeat</div><div class="step-title">${st.title || 'Phrases'}</div>
     <div class="step-text" style="margin-bottom:12px">Tap each one, listen, and say it out loud twice.</div>
     <div id="ph-list">${st.items.map((it, i) => `<div class="phrase-row" style="animation-delay:${i * 50}ms" data-i="${i}">
-      <div class="grow"><div class="phrase-ru">${R(it.ru)}${it.kind === 'jenny' ? ' <span class="jenny-badge">ЖЕНЯ SAYS</span>' : ''}</div><div class="phrase-en">${esc(it.en)}</div></div>${audioBtn(it.id, it.ru)}</div>`).join('')}</div>
+      <div class="grow"><div class="phrase-ru">${R(it.ru)}${it.kind === 'jenny' ? ' <span class="jenny-badge">JENNY SAYS</span>' : ''}</div><div class="phrase-en">${esc(it.en)}</div></div>${audioBtn(it.id, it.ru)}</div>`).join('')}</div>
     <div class="step-spacer"></div><button class="btn" id="ph-next" onclick="App.playerNext()">Next</button>`;
   el.querySelectorAll('.phrase-row').forEach(row => row.onclick = () => { const it = st.items[+row.dataset.i]; App.say(it.id, it.ru); row.style.borderColor = 'var(--green)'; });
 };
@@ -254,7 +254,7 @@ STEP.speak = (el, st) => {
 };
 STEP.mission = (el, st) => {
   const U = UNIT_BY_ID[st.unit];
-  el.innerHTML = `<div class="step-kicker" style="color:var(--purple)">Your mission</div><div class="step-title">Take it to Женя 💜</div>
+  el.innerHTML = `<div class="step-kicker" style="color:var(--purple)">Your mission</div><div class="step-title">Take it to Jenny 💜</div>
     <div class="mission-box">${esc(stressify(U.mission))}</div>
     <div class="step-text" style="margin-top:14px">It's on your Today list — tick it off once you've done it.</div>
     <div class="step-spacer"></div><button class="btn purple" onclick="App.playerNext()">Got it</button>`;
@@ -342,12 +342,12 @@ App.startLesson = function (unitId, mode) {
         if (!already) write('lessons/' + unitId, { learned: Date.now(), learnedOn: ds });
         write(`days/${ds}/tasks/learn_${unitId}`, true);
         const added = App.addCards(unitCards(U));
-        return { emoji: U.bonus ? '🎄' : '📘', title: 'Lesson done!', text: `${added ? added + ' new flashcards added. ' : ''}Now go do your mission with Женя.` };
+        return { emoji: U.bonus ? '🎄' : '📘', title: 'Lesson done!', text: `${added ? added + ' new flashcards added. ' : ''}Now go do your mission with Jenny.` };
       }
       if (mode === 'practise') {
         if (!App.isPractised(unitId)) write('lessons/' + unitId + '/practised', Date.now()), write('lessons/' + unitId + '/practisedOn', ds);
         write(`days/${ds}/tasks/practise_${unitId}`, true);
-        return { emoji: '💪', title: 'Practice done!', text: 'Next: write 3 sentences for Женя to check.' };
+        return { emoji: '💪', title: 'Practice done!', text: 'Next: write 3 sentences for Jenny to check.' };
       }
       return { emoji: '👀', title: 'Refreshed!', text: '' };
     }
@@ -385,7 +385,7 @@ STEP.card = (el, st) => {
   const it = App.getItem(c.item); if (!it) return next();
   const isP = c.dir === 'p';
   const isNew = c.st === 0;
-  el.innerHTML = `<div class="step-kicker">${isNew ? 'New card' : c.st === 2 ? 'Review' : 'Learning'}${it.kind === 'jennyphrase' ? ' · <span class="jenny-badge">ЖЕНЯ</span>' : ''}</div>
+  el.innerHTML = `<div class="step-kicker">${isNew ? 'New card' : c.st === 2 ? 'Review' : 'Learning'}${it.kind === 'jennyphrase' ? ' · <span class="jenny-badge">JENNY</span>' : ''}</div>
     <div class="fc" id="fc">
       ${isP ? `<div class="big-en" style="font-size:22px;color:var(--text)">${esc(it.en)}</div><div class="fc-hint">Say it in Russian — out loud — then tap</div>`
             : `<div class="big-ru gold">${R(it.ru)}</div><div style="margin-top:14px">${audioBtn(it.id, it.ru)}</div><div class="fc-hint">What does it mean? Tap to check</div>`}

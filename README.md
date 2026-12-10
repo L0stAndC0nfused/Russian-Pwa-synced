@@ -1,14 +1,14 @@
-# Русский с Женей (v6)
+# Russian for Jenny (v6)
 
-Ari's Russian learning app — a PWA hosted on GitHub Pages, synced between Ari's Android phone and Женя's iPhone through Firebase Realtime Database.
+Ari's Russian learning app — a PWA hosted on GitHub Pages, synced between Ari's Android phone and Jenny's iPhone through Firebase Realtime Database.
 
 ## What's in it
-- **Curriculum** (`curriculum.js`): warm-up "lifelines" (9–18 Dec 2026), then Stage 1 power frames, Stage 2 cases-through-frames, Stage 3 conversation. Each lesson = sentence frames + swap words, listen, build, speak, then a mission with Женя.
-- **Daily plan**: progress-based — missing a day never piles up undone lessons. Mon/Wed learn, Tue/Thu practise + write for Женя, Fri mix-up quiz, Sat Russian-only chat, Sun listening. Busy mode = flashcards only.
+- **Curriculum** (`curriculum.js`): warm-up "lifelines" (9–18 Dec 2026), then Stage 1 power frames, Stage 2 cases-through-frames, Stage 3 conversation. Each lesson = sentence frames + swap words, listen, build, speak, then a mission with Jenny.
+- **Daily plan**: progress-based — missing a day never piles up undone lessons. Mon/Wed learn, Tue/Thu practise + write for Jenny, Fri mix-up quiz, Sat Russian-only chat, Sun listening. Busy mode = flashcards only.
 - **Flashcards**: FSRS spaced repetition (`vendor/ts-fsrs.umd.js`).
-- **Женя mode**: send phrases (with her voice), challenges and messages; check Ari's writing; record native audio for lesson phrases.
-- **Language**: English or Русский per phone (⚙ Settings → Language). Женя defaults to Russian, Ari to English. `i18n.js` swaps the on-screen text; lesson content stays as written.
-- **Tutorial**: ⚙ Settings → App tutorial — a spotlight tour of every feature, separate for Ari and Женя, in both languages (`tour.js`).
+- **Jenny mode**: send phrases (with her voice), challenges and messages; check Ari's writing; record native audio for lesson phrases.
+- **Language**: English or Русский per phone (⚙ Settings → Language). Jenny defaults to Russian, Ari to English. `i18n.js` swaps the on-screen text; lesson content stays as written.
+- **Tutorial**: ⚙ Settings → App tutorial — a spotlight tour of every feature, separate for Ari and Jenny, in both languages (`tour.js`).
 - **Offline**: service worker caches the whole app; progress saves on the phone first and syncs when back online.
 
 ## Files
