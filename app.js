@@ -4,7 +4,7 @@
 (function () {
 'use strict';
 const App = window.App = window.App || {};
-const VERSION = '6.2.2';
+const VERSION = '6.2.3';
 const FULL_START = '2026-12-19';          // proper plan starts after mocks
 const WARMUP_START = '2026-12-09';
 const LS_KEY = 'ru6';
@@ -369,7 +369,8 @@ let frozenFor = null;
 function todayPlan() {
   const ds = todayDS(); const d = S.days[ds];
   let base;
-  if (d && d.plan) base = Object.values(d.plan).sort((a, b) => a.o - b.o);
+  if (busyOn(ds)) base = planFor(ds, { hasCards: true });          // busy mode wins over a plan frozen earlier today
+  else if (d && d.plan) base = Object.values(d.plan).sort((a, b) => a.o - b.o);
   else {
     base = planFor(ds, { next: nextUnit(), toPractise: toPractiseUnit(), hasCards: Object.keys(S.cards).length > 0 || isLearned('w1') });
     if (canFreeze() && frozenFor !== ds) { frozenFor = ds; const obj = {}; base.forEach((t, i) => obj[t.id] = Object.assign({}, t, { o: i })); write('days/' + ds + '/plan', obj); }
@@ -438,6 +439,10 @@ function dayStatus(ds) {
 function syncTodayStatus() {
   if (local.role !== 'ari') return;
   const ds = todayDS();
+  // one-off: exam week 14–18 Dec 2026 → flashcards only, full plan back on Sat 19th
+  if (canFreeze() && Sync.ready && !S.settings.examBreakDec26 && ds >= '2026-12-14' && ds <= '2026-12-18') {
+    write('settings/examBreakDec26', true); write('settings/busyUntil', '2026-12-18'); write('settings/busyFrom', ds);
+  }
   const plan = todayPlan().filter(t => !t.optional);
   const full = plan.length > 0 && plan.every(t => taskDone(ds, t));
   const d = S.days[ds] || {};
