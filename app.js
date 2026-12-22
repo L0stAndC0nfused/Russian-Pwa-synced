@@ -4,7 +4,7 @@
 (function () {
 'use strict';
 const App = window.App = window.App || {};
-const VERSION = '6.2.3';
+const VERSION = '6.2.4';
 const FULL_START = '2026-12-19';          // proper plan starts after mocks
 const WARMUP_START = '2026-12-09';
 const LS_KEY = 'ru6';
@@ -69,7 +69,7 @@ App.persist = persist;
   const join = h.get('join');
   if (join && /^[a-z0-9-]{16,40}$/.test(join)) {
     if (local.space !== join) { local.space = join; KEYS.forEach(k => S[k] = {}); local.pending = {}; }
-    if (h.get('as') === 'jenny') local.role = 'jenny';
+    if (h.get('as') === 'jenny' || h.get('as') === 'ari') local.role = h.get('as');
     persist(true);
     history.replaceState(null, '', location.pathname + location.search);
   }
@@ -1243,7 +1243,9 @@ App.openSettings = function () {
     const v = Voice.voice; const busy = S.settings.busyUntil && S.settings.busyUntil >= todayDS();
     $('sheet-body').innerHTML = `<div class="sheet-title">Settings</div>
       <div class="sec-label">This phone</div>
-      <div class="card" id="set-role"><div class="row"><div class="grow">Using as <b>${local.role === 'jenny' ? 'Jenny 🙋‍♀️' : 'Ari 🙋‍♂️'}</b></div><button class="btn small ghost" onclick="App.switchRole()">Switch</button></div></div>
+      <div class="card" id="set-role"><div class="row"><div class="grow">Using as <b>${local.role === 'jenny' ? 'Jenny 🙋‍♀️' : 'Ari 🙋‍♂️'}</b></div><button class="btn small ghost" onclick="App.switchRole()">Switch</button></div>
+        <div class="small muted" style="margin-top:10px">New phone? Send yourself this link and open it in Chrome on the new phone — everything comes with you.</div>
+        <button class="btn ghost" style="margin-top:8px" onclick="App.shareNewPhone()">📲 Move to a new phone</button></div>
       ${local.role === 'ari' ? `<div class="sec-label">Jenny</div><div class="card" id="set-invite"><div class="small muted">Send Jenny this link — opening it on her iPhone sets up Jenny mode. Then she taps Share → Add to Home Screen.</div>
         <button class="btn purple" style="margin-top:12px" onclick="App.shareInvite()">💌 Invite Jenny</button>
         <div class="small muted" style="margin-top:10px">Sync code</div><div class="code">${esc(local.space || '')}</div></div>
@@ -1278,6 +1280,11 @@ App.shareInvite = async function () {
   const text = 'Привет! Open this in Safari or Chrome to join my Russian app 💜 ' + link;
   try { if (navigator.share) { await navigator.share({ title: 'Russian for Jenny', text, url: link }); return; } } catch (e) { if (e.name === 'AbortError') return; }
   try { await navigator.clipboard.writeText(link); toast('Invite link copied — paste it to Jenny'); } catch (e) { toast('Copy this: ' + link, 8000); }
+};
+App.shareNewPhone = async function () {
+  const link = location.origin + location.pathname + '#join=' + local.space + '&as=' + (local.role || 'ari');
+  if (navigator.share) { try { await navigator.share({ title: 'Russian app — my link', url: link }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
+  try { await navigator.clipboard.writeText(link); toast('Link copied — send it to your new phone and open it in Chrome', 5000); } catch (e) { toast('Copy this: ' + link, 12000); }
 };
 App.copyMoveLink = async function () {
   const link = location.origin + location.pathname + '#join=' + local.space;
