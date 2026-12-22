@@ -4,7 +4,7 @@
 (function () {
 'use strict';
 const App = window.App = window.App || {};
-const VERSION = '6.2.4';
+const VERSION = '6.2.5';
 const FULL_START = '2026-12-19';          // proper plan starts after mocks
 const WARMUP_START = '2026-12-09';
 const LS_KEY = 'ru6';
@@ -187,27 +187,54 @@ const memAudio = {};
 const IN_WRAPPER = /; wv\)/.test(navigator.userAgent) || !('speechSynthesis' in window);
 App.IN_WRAPPER = IN_WRAPPER;
 const Voice = App.Voice = {
-  voice: null, all: [],
+  voice: null, all: [], loaded: false,
+  cloud: false,      // true once we know this phone can't speak Russian itself → use the online voice
   init() {
+    try { this.cloud = localStorage.getItem('ru6_cloudtts') === '1'; } catch (e) {}
     if (!('speechSynthesis' in window)) return;
-    const load = () => { this.all = speechSynthesis.getVoices() || []; this.voice = this.pick(); };
+    const load = () => { this.all = speechSynthesis.getVoices() || []; if (this.all.length) this.loaded = true; this.voice = this.pick(); };
     load(); speechSynthesis.onvoiceschanged = load;
   },
   pick() {
-    const ru = this.all.filter(v => /^ru/i.test(v.lang));
+    const ru = this.all.filter(v => /^ru([-_]|$)/i.test(v.lang) || /russian|русск/i.test(v.name));
     return ru.find(v => /google/i.test(v.name)) || ru.find(v => /milena|yuri|katya/i.test(v.name)) || ru[0] || null;
   },
+  setCloud(on) { this.cloud = on; try { localStorage.setItem('ru6_cloudtts', on ? '1' : ''); } catch (e) {} },
+  cache: {},
+  async speakCloud(text, rate = 0.85) {
+    const base = pushUrl(); if (!base) return false;
+    const q = plain(text).replace(/[«»]/g, '').trim(); if (!q) return true;
+    try {
+      let src = this.cache[q];
+      if (!src) {
+        const r = await fetch(`${base}/tts?q=${encodeURIComponent(q)}`); if (!r.ok) throw new Error('tts ' + r.status);
+        src = this.cache[q] = URL.createObjectURL(await r.blob());
+      }
+      if (currentAudio) { try { currentAudio.pause(); } catch (e) {} }
+      const a = currentAudio = new Audio(src); a.playbackRate = Math.max(0.5, Math.min(1, rate / 0.85)); a.preservesPitch = true;
+      await a.play(); return true;
+    } catch (e) { console.warn('cloud tts', e); return false; }
+  },
   speak(text, rate = 0.85) {
-    if (!('speechSynthesis' in window)) {
-      toast(IN_WRAPPER ? 'No Russian voice inside Hermit-style apps. Open the app in Chrome and use ⋮ → Add to Home screen instead.' : 'This browser can’t read Russian aloud — try Chrome', 6000);
+    const noSynth = !('speechSynthesis' in window);
+    // no Russian voice on this phone (or we found out earlier it stays silent) → online voice
+    if (this.cloud || noSynth || (this.loaded && !this.voice)) {
+      this.speakCloud(text, rate).then(ok => {
+        if (!ok) toast(IN_WRAPPER ? 'No Russian voice inside Hermit-style apps. Open the app in Chrome and use ⋮ → Add to Home screen instead.' : 'This phone can’t read Russian aloud — see ⚙ Settings → Russian voice', 5000);
+      });
       return;
     }
     try {
       speechSynthesis.cancel();
       const u = new SpeechSynthesisUtterance(plain(text).replace(/[«»]/g, ''));
       u.lang = 'ru-RU'; u.rate = rate; if (this.voice) u.voice = this.voice;
+      let started = false; const my = this.seq = (this.seq || 0) + 1;
+      u.onstart = () => { started = true; };
+      u.onerror = e => { if (!started && my === this.seq && !['interrupted', 'canceled', 'not-allowed'].includes(e.error)) { this.setCloud(true); this.speakCloud(text, rate); } };
       speechSynthesis.speak(u);
-    } catch (e) { console.warn(e); }
+      // some phones accept the text but never say anything — fall back to the online voice
+      setTimeout(() => { if (!started && my === this.seq && !speechSynthesis.speaking) { speechSynthesis.cancel(); this.setCloud(true); this.speakCloud(text, rate); } }, 2500);
+    } catch (e) { console.warn(e); this.speakCloud(text, rate); }
   },
 };
 function audioKey(itemId) { return fbKey(itemId); }
@@ -1253,8 +1280,9 @@ App.openSettings = function () {
         ${busy ? `<div style="margin-top:10px">On until <b>${fmtDate(S.settings.busyUntil)}</b></div><button class="btn ghost" style="margin-top:10px" onclick="App.setBusy(null)">Turn off</button>` :
         `<div class="row" style="margin-top:10px"><input type="date" class="input grow" id="busy-until" value="${addDays(todayDS(), 6)}" min="${todayDS()}"><button class="btn small" onclick="App.setBusy($('busy-until').value)">Turn on</button></div>`}</div>` : ''}
       ${notifSettingsHTML()}
-      <div class="sec-label">Russian voice</div><div class="card" id="set-voice"><div class="small">${v ? `Using <b>${esc(v.name)}</b>` : '<span style="color:var(--gold)">No Russian voice found yet.</span>'}</div>
+      <div class="sec-label">Russian voice</div><div class="card" id="set-voice"><div class="small">${Voice.cloud || (Voice.loaded && !v) || !('speechSynthesis' in window) ? `Using the <b>online Russian voice</b> — this phone doesn’t have one, so it needs internet.` : v ? `Using <b>${esc(v.name)}</b>` : '<span style="color:var(--gold)">No Russian voice found yet.</span>'}</div>
         <button class="btn ghost" style="margin-top:10px" onclick="App.Voice.speak('Привет! Я говорю по-русски.')">🔊 Test: «Привет! Я говорю по-русски.»</button>
+        ${Voice.cloud ? `<button class="btn small ghost" style="margin-top:8px" onclick="App.Voice.setCloud(false);App.openSettings()">Try the phone’s own voice again</button>` : ''}
         <div class="small muted" style="margin-top:10px;line-height:1.55">If it sounds English or silent: <b>Android</b> — Settings → search “Text-to-speech” → Speech Services by Google → Install voice data → Russian. <b>iPhone</b> — Settings → Accessibility → Spoken Content → Voices → Russian → download Milena. Jenny's recordings always play instead of the robot when she's recorded one.</div></div>
       <div class="sec-label">General</div>
       <div class="card" id="set-tutorial"><div class="row"><div class="grow"><b>App tutorial</b><div class="small muted">A guided tour of every feature, step by step.</div></div></div>

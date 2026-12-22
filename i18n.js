@@ -188,6 +188,8 @@ const RU = {
   '🤖 Auto-translated — fix it if it’s not quite right': '🤖 Переведено автоматически — исправь, если не совсем точно', '🤖 auto-translated': '🤖 автоперевод',
   'New phone? Send yourself this link and open it in Chrome on the new phone — everything comes with you.': 'Новый телефон? Отправь себе эту ссылку и открой её на новом телефоне — всё перенесётся.',
   '📲 Move to a new phone': '📲 Перенести на новый телефон', 'Link copied — send it to your new phone and open it in Chrome': 'Ссылка скопирована — отправь её на новый телефон и открой',
+  'Using the': 'Голос:', 'online Russian voice': 'русский онлайн-голос', '— this phone doesn’t have one, so it needs internet.': '— на этом телефоне нет своего, поэтому нужен интернет.',
+  'Try the phone’s own voice again': 'Снова попробовать голос телефона', 'This phone can’t read Russian aloud — see ⚙ Settings → Russian voice': 'Этот телефон не умеет читать по-русски — см. ⚙ Настройки → Русский голос',
   // notifications
   'Ari finished his Russian today ✅': 'Ари закончил русский на сегодня ✅', '✍️ Ari wrote some Russian for you to check': '✍️ Ари написал тебе по-русски — проверь',
   '💜 Jenny sent you a phrase': '💜 Женя прислала тебе фразу', '🎯 Jenny sent you a challenge': '🎯 Женя прислала тебе задание', '💌 A message from Jenny': '💌 Сообщение от Жени',

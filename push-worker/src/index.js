@@ -183,6 +183,15 @@ async function handle(req, env) {
       const j = await r.json(); return json({ en: ((j[0] || []).map(x => x[0]).join('') || '').trim() });
     } catch (e) { return json({ en: '' }); }
   }
+  if (url.pathname === '/tts') {   // Russian speech for phones with no Russian voice installed
+    const q = (url.searchParams.get('q') || '').trim().slice(0, 200); if (!q) return json({ error: 'no text' }, 400);
+    try {
+      const r = await fetch('https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=ru&q=' + encodeURIComponent(q),
+        { headers: { 'User-Agent': 'Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Mobile Safari/537.36', 'Referer': 'https://translate.google.com/' } });
+      if (!r.ok) return json({ error: 'tts ' + r.status }, 502);
+      return new Response(r.body, { headers: { 'Content-Type': 'audio/mpeg', 'Cache-Control': 'public, max-age=2592000', ...CORS } });
+    } catch (e) { return json({ error: 'tts failed' }, 502); }
+  }
   if (req.method !== 'POST') return json({ error: 'not found' }, 404);
   let body; try { body = await req.json(); } catch (e) { return json({ error: 'bad json' }, 400); }
   const { space, role } = body;
